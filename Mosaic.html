@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mosaic</title>
-<meta name="claude:search" content="Mosaic, a photo album layout previewer. Drop photos in, arrange them across cover and page collage layouts, swap a page to a different layout, and watch running counts of which layouts and how many images you have used. It looks like a dark photo-editing workspace with a photo tray on the left, scrolling pages in the middle and statistics on the right. Also known as a contact sheet, album designer or collage planner.">
+<meta name="claude:search" content="Mosaic, a photo album layout previewer. Drop photos in, arrange them across cover and page collage layouts, swap a page to a different layout, and watch running counts of which layouts and how many images you have used. It looks like a photo-editing workspace with a photo tray on the left, scrolling pages in the middle and statistics on the right. Also known as a contact sheet, album designer or collage planner.">
 <style>
 /* Layout idea: three-column workspace. Photo tray left, scrolling album of page previews centre, running statistics right. */
 :root{
@@ -53,62 +53,92 @@ button,input,select,textarea{font:inherit;color:inherit}
 .work.no-tray.no-stats{grid-template-columns:minmax(0,1fr)}
 @media (max-width:1000px){.work{grid-template-columns:200px minmax(0,1fr)}#stats{display:none}.work.show-stats #stats{display:block;position:fixed;right:0;top:0;bottom:0;width:292px;z-index:20;box-shadow:var(--shadow)}}
 </style>
+<style>
+#wsrow{display:flex;align-items:center;min-width:0;background:var(--panel);border-bottom:1px solid var(--line)}
+#wsrow #wsbar{flex:1 1 auto;border-bottom:0;background:transparent;min-width:0}
+#wsrow .zoomg{flex:none;padding:0 14px 0 8px;gap:8px}
+.exppanel{position:fixed;z-index:55;width:330px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px}
+.exppanel[hidden]{display:none}
+.setpanel{width:340px;padding:6px 10px 10px}
+.setpanel .srow{display:flex;align-items:center;gap:10px;margin:4px 0;min-height:30px}
+.setpanel .srow>.lbl2{flex:0 0 78px}
+.setpanel .srow input.name,.setpanel .srow select{flex:1;min-width:0;width:auto!important}
+.setpanel .srow .swatches{gap:9px}
+.setpanel .sw{width:24px;height:24px}
+#b-set[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.setpanel .chk2{flex:0 0 78px;color:var(--text)}
+.exppanel h4{margin:8px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.exppanel h4:first-child{margin-top:4px}
+.exppanel h4+.expi{margin-top:0}
+.exppanel .expi+h4{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.expi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:6px 8px;cursor:pointer}
+.expi:hover,.expi:focus-visible{background:var(--panel2)}
+.expi b{font-weight:600}.expi span{color:var(--muted);font-size:12px}
+.expi:disabled{opacity:.4;cursor:default}
+#b-help[aria-pressed="true"],#b-expmenu[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+#helpbar[hidden]{display:none}
+#helpbar{display:flex;gap:8px;align-items:baseline;min-height:34px}
+#helpbar b{color:var(--text);font-weight:600;flex:none}
+</style>
 <div id="app">
   <header class="bar">
-    <span class="brand">Mosaic <span class="ver" id="verTag">v1.1</span></span>
-    <input id="album-name" class="name" type="text" value="Untitled album" aria-label="Album name" maxlength="80">
-    <div class="grp" title="One caption text for the whole album, shown on every page layout that has a caption area. Switch it off and the photo frames grow to fill the caption strip.">
-      <label class="chk2"><input type="checkbox" id="cap-on" checked> Caption</label>
-      <input id="cap-text" class="name" type="text" value="Event - Country, Month Year" aria-label="Caption text for the album" maxlength="80" style="width:210px">
-    </div>
-    <div class="grp" title="Page size and colour for the whole album. Any single sheet can override either one from its own header (the half-filled page button).">
-      <label class="lbl2" for="sz-album">Size</label>
-      <select id="sz-album" class="sel2" aria-label="Page size for the whole album"></select>
-      <span class="swatches" id="sw-album" role="group" aria-label="Page colour for the whole album"></span>
-    </div>
+    <span class="brand">Mosaic <span class="ver" id="verTag">v1.4</span></span>
     <span class="sep"></span>
-    <div class="grp">
-      <button class="btn" id="b-photos" title="Choose photos to add to the tray">Add photos</button>
-      <button class="btn" id="b-folder" title="Choose a folder of photos">Add folder</button>
+    <div class="grp g-add">
+      <button class="btn" id="b-photos" title="Choose photos to add to the tray. To add many at once, pick them all in the file window with Ctrl + A.">Add photos</button>
     </div>
-    <div class="grp">
-      <button class="btn" id="b-cover">+ Cover</button>
-      <button class="btn" id="b-page">+ Page</button>
-      <button class="btn" id="b-auto" title="Rebuild this workspace automatically: a random cover, then pages in file order using starred photos (or all photos if none are starred), never rejected ones. Locked and pinned sheets stay. Undo brings the old sheets back.">Auto arrange</button>
+    <div class="grp g-build">
+      <button class="btn" id="b-auto" title="Rebuild this album automatically: a random cover, then pages in file order using starred photos (or all photos if none are starred), never rejected ones. Locked and pinned sheets stay. Undo brings the old sheets back.">Auto arrange</button>
     </div>
-    <div class="grp">
+    <div class="grp g-undo">
       <button class="btn" id="b-undo" title="Undo (Ctrl+Z)">Undo</button>
       <button class="btn" id="b-redo" title="Redo (Ctrl+Y)">Redo</button>
     </div>
-    <div class="grp">
-      <button class="btn" id="b-zoom" aria-pressed="false" title="When on: the mouse wheel zooms the page area (25% to 400%) toward the cursor, and dragging on the page area pans the view. Photos can't be repositioned while it is on. Ctrl + wheel over a photo still zooms that photo. Middle-mouse drag always pans.">Zoom / Pan</button>
-      <label class="size" title="Zoom the page area"><input id="size" type="range" min="25" max="400" step="5" value="100" aria-label="Zoom"><span id="zoomval">100%</span></label>
-      <button class="btn" id="b-reset" title="Back to 100% zoom, top left">Reset view</button>
-    </div>
-    <span class="sep"></span>
-    <div class="grp">
-      <button class="btn" id="b-album" title="Copy, download or load the album file">Album file</button>
-      <button class="btn" id="b-sheet" title="A page-by-page list of which photo goes in which frame">Build sheet</button>
-      <button class="btn" id="b-export" title="A script-friendly JSON list of pages, templates and photo file names, for a Photoshop script">Export layout</button>
-      <button class="btn" id="b-pdf" title="Render every page to one PDF for a final review outside Mosaic">Export PDF</button>
-      <button class="btn" id="b-jpg" title="Save every sheet as a JPEG (4000 px on the long edge, a zip if there is more than one sheet). Uses your original photo files when they are loaded in this session.">Export JPEGs</button>
-    </div>
-    <div class="grp" style="margin-left:auto">
-      <button class="btn" id="b-tray" aria-pressed="true">Photos</button>
+    <div class="grp g-right" style="margin-left:auto">
+      <button class="btn" id="b-expmenu" aria-haspopup="true" aria-expanded="false" title="PDF, JPEGs, album file and layout data">Export</button>
+      <button class="btn" id="b-tray" aria-pressed="true" title="Show or hide the photo tray on the left">Photos</button>
       <button class="btn" id="b-stats" aria-pressed="true" title="Show or hide the right-hand panel (Stats and Templates)">Panel</button>
-      <button class="btn" id="b-theme" title="Switch between dark and light mode">Dark</button>
+      <button class="btn" id="b-set" aria-haspopup="true" aria-expanded="false" title="Album name, caption, page size and paper colour">Settings</button>
+      <button class="btn" id="b-help" aria-pressed="false" title="Turn help on: a bar appears at the bottom and explains whatever you point at. Click again to hide it.">Help</button>
+      <button class="btn" id="b-about" aria-haspopup="dialog" title="About Mosaic">About</button>
     </div>
     <input id="f-photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>
-    <input id="f-folder" type="file" webkitdirectory multiple hidden>
     <input id="f-album" type="file" accept=".json,application/json" hidden>
-    <button class="btn" id="b-about" aria-haspopup="dialog" title="About Mosaic">About</button>
+    <div class="exppanel setpanel" id="setpanel" role="dialog" aria-label="Settings" hidden>
+      <h4>Album</h4>
+      <div class="srow" title="The name of this album. It is used for saved files."><label class="lbl2" for="album-name">Name</label>
+        <input id="album-name" class="name" type="text" value="Untitled album" aria-label="Album name" maxlength="80"></div>
+      <h4>Caption</h4>
+      <div class="srow" title="One caption text for the whole album, shown on every page layout that has a caption area. Switch it off and the photo frames grow to fill the caption strip.">
+        <label class="chk2"><input type="checkbox" id="cap-on" checked> Show</label>
+        <input id="cap-text" class="name" type="text" value="Event - Country, Month Year" aria-label="Caption text for the album" maxlength="80"></div>
+      <h4>Pages</h4>
+      <div class="srow" title="Page size for the whole album. Any single sheet can override it from its own header (the half-filled page button)."><label class="lbl2" for="sz-album">Size</label>
+        <select id="sz-album" class="sel2" aria-label="Page size for the whole album"></select></div>
+      <div class="srow" title="Paper colour for the whole album. Any single sheet can override it from its own header."><span class="lbl2">Paper colour</span>
+        <span class="swatches" id="sw-album" role="group" aria-label="Page colour for the whole album"></span></div>
+    </div>
+    <div class="exppanel" id="exppanel" role="menu" hidden>
+      <h4>Images</h4>
+      <button class="expi" id="b-pdf" role="menuitem" title="Every sheet in one PDF file"><b>PDF</b><span>All sheets in one file.</span></button>
+      <button class="expi" id="b-jpg" role="menuitem" title="Save every sheet as a JPEG (4000 px on the long edge, a zip if there is more than one sheet). Uses your original photo files when they are loaded in this session."><b>JPEGs</b><span>One 4000 px JPEG per sheet.</span></button>
+      <h4>Album data</h4>
+      <button class="expi" id="b-album" role="menuitem" title="Copy, download or load the album file"><b>Album file</b><span>Save or load the album.</span></button>
+      <button class="expi" id="b-sheet" role="menuitem" title="Which photo is in which frame, page by page"><b>Frame list</b><span>Photo in each frame.</span></button>
+      <button class="expi" id="b-export" role="menuitem" title="Pages, layouts and photo file names as JSON"><b>Layout data</b><span>Pages and layouts as JSON.</span></button>
+    </div>
   </header>
 
   <div class="work" id="work">
     <aside id="tray" aria-label="Photo tray"></aside>
-    <main id="stage" aria-label="Album pages"><div id="wsbar" role="tablist" aria-label="Workspaces"></div><div id="scroll"><div id="pages" role="list"></div></div>
-      <div id="selbar" hidden><span id="selcount"></span><button class="btn sm" data-sel="copy" title="Copy the selected sheets into another workspace">Copy to&hellip;</button><button class="btn sm" data-sel="clear" title="Empty every frame on the selected sheets">Clear</button><button class="btn sm" data-sel="del" title="Remove the selected sheets">Delete</button><button class="btn sm" data-sel="pdf" title="Review PDF of only the selected sheets">Export PDF</button><button class="btn sm" data-sel="jpg" title="JPEGs of only the selected sheets">JPEGs</button><button class="btn sm" data-sel="none">Deselect</button></div>
-      <div class="hint">Drag a photo to reposition it &middot; Ctrl + scroll over a photo zooms it &middot; double-click resets &middot; use the handle in a frame&rsquo;s corner to swap frames, or drag it back to the tray to remove &middot; Zoom / Pan moves around the page area &middot; click a sheet&rsquo;s header to select it, drag its grip to reorder</div></main>
+    <main id="stage" aria-label="Album pages"><div id="wsrow"><div id="wsbar" role="tablist" aria-label="Albums"></div><div class="grp zoomg">
+      <button class="btn" id="b-zoom" aria-pressed="false" title="When on: the mouse wheel zooms the page area (25% to 400%) toward the cursor, and dragging on the page area pans the view. Photos can't be repositioned while it is on. Ctrl + wheel over a photo still zooms that photo. Middle-mouse drag always pans.">Zoom / Pan</button>
+      <label class="size" title="Zoom the page area"><input id="size" type="range" min="25" max="400" step="5" value="100" aria-label="Zoom"><span id="zoomval">100%</span></label>
+      <button class="btn" id="b-reset" title="Back to 100% zoom, top left">Reset view</button>
+    </div></div><div id="scroll"><div id="pages" role="list"></div></div>
+      <div id="selbar" hidden><span id="selcount"></span><button class="btn sm" data-sel="copy" title="Copy the selected sheets into another album tab">Copy to&hellip;</button><button class="btn sm" data-sel="clear" title="Empty every frame on the selected sheets">Clear</button><button class="btn sm" data-sel="del" title="Remove the selected sheets">Delete</button><button class="btn sm" data-sel="pdf" title="Review PDF of only the selected sheets">Export PDF</button><button class="btn sm" data-sel="jpg" title="JPEGs of only the selected sheets">JPEGs</button><button class="btn sm" data-sel="none">Deselect</button></div>
+      <div id="fbar" hidden role="toolbar" aria-label="Photo in this frame"><button class="btn" data-fb="zo" aria-label="Zoom the photo out">&minus;</button><button class="btn" data-fb="zi" aria-label="Zoom the photo in">+</button><button class="btn" data-fb="rs">Reset</button><button class="btn" data-fb="sw">Swap</button><button class="btn" data-fb="rm">Remove</button><button class="btn pri" data-fb="x">Done</button></div>
+      <div class="hint" id="helpbar" hidden>Drag a photo to reposition it &middot; Ctrl + scroll over a photo zooms it &middot; double-click resets &middot; use the handle in a frame&rsquo;s corner to swap frames, or drag it back to the tray to remove &middot; Zoom / Pan moves around the page area &middot; click a sheet&rsquo;s header to select it, drag its grip to reorder</div></main>
     <aside id="stats" aria-label="Side panel">
       <div class="rtabs"><div class="seg" id="rtabs"><button data-rtab="stats" aria-pressed="true">Stats</button><button data-rtab="recs" aria-pressed="false">Templates</button></div></div>
       <div id="stats-body"></div>
@@ -131,7 +161,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .th .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .th .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .th .bdg{position:absolute;top:7px;right:7px;background:var(--accent);color:var(--accent-ink);border-radius:9px;min-width:18px;padding:0 5px;font-size:11px;font-weight:700;text-align:center}
-.th .rm{position:absolute;top:7px;left:7px;border:0;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;padding:0 5px;font-size:12px;opacity:0}
+.th .rm{position:absolute;top:7px;left:7px;border:0;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;padding:0 5px;font-size:14px;opacity:0}
 .th:hover .rm{opacity:1}.th .rm:disabled{display:none}
 .th.missing .pic{border:1px dashed var(--line);background:transparent}
 .th.err .pic{color:var(--danger)}
@@ -150,7 +180,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pghead .cnt{font-variant-numeric:tabular-nums}
 .pghead .hid{color:var(--warn)}
 .pghead .acts{margin-left:auto;display:flex;gap:4px;flex:none}
-.ab .ico{font-size:13px;line-height:1}.ab .ico+.lb{margin-left:4px}
+.ab .ico{font-size:15px;line-height:1}.ab .ico+.lb{margin-left:4px}
 .ab.x:hover{color:var(--warn)}
 .paper{position:relative;outline:1px solid rgba(128,128,128,.3);background:var(--pbg,#fff);box-shadow:var(--shadow);container-type:inline-size;flex:none}
 .paper.over{outline:3px solid var(--accent)}
@@ -161,10 +191,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fr.has:active{cursor:grabbing}
 .fr.over{outline:3px solid var(--accent);outline-offset:-3px}
 .fr .im{position:absolute;max-width:none;user-select:none;pointer-events:none;display:block}
-.fx{position:absolute;top:3px;width:20px;height:20px;border:0;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;padding:0}
+.fx{position:absolute;top:3px;width:23px;height:23px;border:0;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;padding:0}
 .fx.rm{right:3px}.fx.gr{left:3px;cursor:grab}
 .fr:hover .fx{opacity:1}
-.dense .fx{width:14px;height:14px;font-size:9px;top:2px}.dense .fx.rm{right:2px}.dense .fx.gr{left:2px}
+.dense .fx svg{width:11px;height:11px}.dense .fx{width:14px;height:14px;font-size:9px;top:2px}.dense .fx.rm{right:2px}.dense .fx.gr{left:2px}
 .cap{position:absolute;display:flex;align-items:center;justify-content:flex-end;color:var(--ptx,#161616);white-space:nowrap;pointer-events:none;font-family:"Myriad Pro","Segoe UI",system-ui,sans-serif}
 .ttl{position:absolute;display:flex;align-items:center;justify-content:center;color:var(--ptx,#161616);pointer-events:none;text-align:center;font-family:"Myriad Pro","Segoe UI",system-ui,sans-serif;outline:1px dashed #c9c7c1;outline-offset:-1px}
 .hint{padding:7px 24px;color:var(--muted);font-size:12px;background:var(--panel);border-top:1px solid var(--line)}
@@ -263,8 +293,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .sech[aria-expanded="false"] .caret{transform:rotate(-90deg)}
 </style>
 <style>
-.bar{position:relative;padding-right:86px}
-#b-about{position:absolute;top:8px;right:12px}
+.bar{position:relative;gap:8px 8px}
 .brand .ver{font-weight:400;font-size:11px;color:var(--muted);margin-left:4px}
 .about-p{margin:0;line-height:1.5}
 .about-h{margin:12px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -353,9 +382,9 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .ab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .pg.locked .fr.has{cursor:default}
 .pg.pinned .pgrip{opacity:.3;cursor:not-allowed}
-.th .star{position:absolute;right:7px;bottom:26px;border:0;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;padding:0 5px;font-size:13px;line-height:1.3;opacity:0}
+.th .star{position:absolute;right:7px;bottom:26px;border:0;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;padding:0 5px;font-size:15px;line-height:1.3;opacity:0}
 .th:hover .star,.th .star.on{opacity:1}
-.th .rej{position:absolute;left:7px;bottom:26px;border:0;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;padding:0 5px;font-size:13px;line-height:1.3;opacity:0}
+.th .rej{position:absolute;left:7px;bottom:26px;border:0;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;padding:0 5px;font-size:15px;line-height:1.3;opacity:0}
 .th:hover .rej,.th .rej.on{opacity:1}
 .th .rej.on{background:#c0392b;color:#fff}
 .th.isrej .pic img{opacity:.3;filter:grayscale(1)}
@@ -366,7 +395,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .compact .pghead{flex-wrap:wrap;overflow:visible;white-space:nowrap;gap:3px 4px}
 .compact .pghead .acts{flex:1 0 100%;margin-left:0;gap:2px}
 .compact .ab{min-width:20px;padding:1px 3px}
-.compact .ab svg{width:11px;height:11px}
+.compact .ab svg{width:13px;height:13px}
 .compact .pg{min-width:176px}
 </style>
 <div class="dropveil" id="veil">Drop photos to add them to the tray</div>
@@ -407,7 +436,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
   <div class="mf">Frames are numbered in reading order, left to right then top to bottom, the same order as the Build sheet. Empty frames have photo set to null.</div>
 </div></div>
 <div class="ov" id="ov-about" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="modal narrow">
-  <div class="mh"><div><h3 id="about-title" style="font-size:20px">Mosaic</h3><div style="color:var(--muted);font-size:12px;margin-top:2px">Version <span id="aboutVer">1.1</span> &middot; 29 December 2026</div></div><button class="btn sm x" data-close>Close</button></div>
+  <div class="mh"><div><h3 id="about-title" style="font-size:20px">Mosaic</h3><div style="color:var(--muted);font-size:12px;margin-top:2px">Version <span id="aboutVer">1.4</span> &middot; 29 December 2026</div></div><button class="btn sm x" data-close>Close</button></div>
   <div class="mb">
     <p class="about-p">Multi-photo collage generator with optional caption.</p>
     <p class="about-p">Concept, direction and testing: <strong>Mike Kingdon</strong><br><a href="https://www.takingthemike.com" target="_blank" rel="noopener">www.takingthemike.com</a><br>Instagram <a href="https://www.instagram.com/taking_the_mike" target="_blank" rel="noopener">@taking_the_mike</a><br>Design and engineering: <strong>Claude</strong> (Anthropic)</p>
@@ -418,6 +447,50 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 </div></div>
 <div id="toasts"></div>
 
+<style>
+@supports (height:100dvh){#app{height:100dvh}}
+.mvb{display:none}
+#fbar{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:14;display:flex;gap:6px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-width:calc(100% - 16px)}
+#fbar[hidden]{display:none}
+#fbar .btn{padding:8px 11px;min-width:40px}
+.exppanel{max-width:calc(100vw - 16px)}
+.setpanel{max-width:calc(100vw - 16px)}
+@media (pointer:coarse),(max-width:760px){
+  .fr.has{touch-action:pan-x pan-y}
+  .fr.has.fsel{touch-action:none}
+  .fr.fsel::after,.fr.swapsrc::after{content:'';position:absolute;inset:0;border:4px solid var(--accent);pointer-events:none;z-index:5}
+  .fr.swapsrc::after{border:4px dashed var(--warn)}
+  .fx{display:none!important}
+  .th .rm,.th .star,.th .rej{opacity:.9}
+  .th .star,.th .rej{bottom:24px}
+  #b-help{display:none}
+  .pgrip{display:none}.mvb{display:inline-flex}
+}
+@media (max-width:760px){
+  :root{--hh:52px}
+  .bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;height:var(--hh);padding:7px 10px;gap:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center}
+  .bar::-webkit-scrollbar{display:none}
+  .bar>*,.bar .grp{flex:none}
+  .bar .sep,.bar .brand .ver{display:none}
+  .g-right{display:contents}
+  .bar .brand{order:0}.g-add{order:1}#b-tray{order:2}.g-build{order:3}.g-undo{order:4}#b-expmenu{order:5}#b-stats{order:6}
+  #b-set{order:7}#b-about{order:8}
+  .work,.work.no-tray,.work.no-stats,.work.no-tray.no-stats{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  #stage{grid-row:1}
+  #tray{grid-row:2;height:42vh;border-right:0;border-top:1px solid var(--line)}
+  .work.no-tray #tray{display:none}
+  #tray .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #stats{display:none}
+  .work.show-stats #stats{display:block;position:fixed;right:0;top:var(--hh);bottom:0;width:min(88vw,340px);z-index:20;box-shadow:var(--shadow)}
+  #wsrow .zoomg{padding:0 10px 0 4px;gap:6px}
+  #b-zoom,#b-reset{display:none}
+  .size input,#wsrow .size input{width:84px}
+  #pages{padding:14px 10px 70px;gap:16px}
+  .btn{padding:7px 10px}
+  .btn.sm{padding:5px 8px}
+  .ab{padding:5px 7px}
+}
+</style>
 <script>
 (function(){
 'use strict';
@@ -497,12 +570,13 @@ var GROUPS=[
 var LIB=[];            // photos: {id,name,size,mod,w,h}  (not part of undo)
 var RT={};             // runtime per photo: {state,thumb,prev}
 var WSCOL=['Blue','Orange','Green'];
+function oldName(n){ return typeof n==='string'?n.replace(/^Layout (\d+)$/,'Album $1'):n; }
 function mkS(o){   // S.pages is always the pages of the active workspace S.ws[S.cur]
   var st={name:o.name||'Untitled album',cur:0,ws:null,size:SZ[o.size]?o.size:'orig',color:CL[o.color]?o.color:'white'};
   if(o.ws&&o.ws.length){
-    st.ws=o.ws.slice(0,3).map(function(w,i){ return {name:w.name||('Layout '+(i+1)),pages:w.pages||[]}; });
+    st.ws=o.ws.slice(0,3).map(function(w,i){ return {name:oldName(w.name)||('Album '+(i+1)),pages:w.pages||[]}; });
     st.cur=Math.min(Math.max(+o.cur||0,0),st.ws.length-1);
-  } else st.ws=[{name:'Layout 1',pages:o.pages||[]}];
+  } else st.ws=[{name:'Album 1',pages:o.pages||[]}];
   Object.defineProperty(st,'pages',{get:function(){ return st.ws[st.cur].pages; },set:function(v){ st.ws[st.cur].pages=v; },enumerable:false});
   return st;
 }
@@ -663,21 +737,24 @@ function setImgStyle(img,ra,rf,s){
   var b=imgBox(ra,rf,s.s,s.x,s.y);
   img.style.width=b.w+'%'; img.style.height=b.h+'%'; img.style.left=b.l+'%'; img.style.top=b.t+'%';
 }
-var ICON_X='<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-var ICON_GRIP='<svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" fill="currentColor"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="7" r="1.3"/><circle cx="7" cy="7" r="1.3"/><circle cx="3" cy="11" r="1.3"/><circle cx="7" cy="11" r="1.3"/></svg>';
-var ICON_G='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4h8M2 8h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+var ICON_X='<svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+var ICON_GRIP='<svg width="12" height="16" viewBox="0 0 10 14" aria-hidden="true" fill="currentColor"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="7" r="1.3"/><circle cx="7" cy="7" r="1.3"/><circle cx="3" cy="11" r="1.3"/><circle cx="7" cy="11" r="1.3"/></svg>';
+var ICON_G='<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4h8M2 8h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
 var FLIP={'Page_L_3-TallLeft':'Page_L_3-TallRight','Page_L_3-TallRight':'Page_L_3-TallLeft','Page_P_3-WideBottom':'Page_P_3-WideTop','Page_P_3-WideTop':'Page_P_3-WideBottom'};
-var ICON_LOOK='<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M13.5 3.5v9h-11z" fill="currentColor" stroke="none"/></svg>';
-var ICON_LOCK='<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.4"/><path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9"/></svg>';
-var ICON_PIN='<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 1.9l4.3 4.3-1.5.6-2.1 2.1.3 2.6-1.1 1.1-2.4-2.4-3.9 3.9-.8-.8 3.9-3.9-2.4-2.4 1.1-1.1 2.6.3 2.1-2.1z"/></svg>';
-var ICON_SHUF='<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.5h2.4c3.2 0 4 7 7.2 7h2.8M1.8 11.5h2.4c1 0 1.8-.7 2.5-1.9M9.1 6.4c.6-1 1.4-1.9 2.3-1.9h2.8M12 2.7l2.2 1.8L12 6.3M12 9.7l2.2 1.8-2.2 1.8"/></svg>';
+var ICON_LOOK='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M13.5 3.5v9h-11z" fill="currentColor" stroke="none"/></svg>';
+var ICON_LOCK='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.4"/><path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9"/></svg>';
+var ICON_PIN='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 1.9l4.3 4.3-1.5.6-2.1 2.1.3 2.6-1.1 1.1-2.4-2.4-3.9 3.9-.8-.8 3.9-3.9-2.4-2.4 1.1-1.1 2.6.3 2.1-2.1z"/></svg>';
+var ICON_SHUF='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.5h2.4c3.2 0 4 7 7.2 7h2.8M1.8 11.5h2.4c1 0 1.8-.7 2.5-1.9M9.1 6.4c.6-1 1.4-1.9 2.3-1.9h2.8M12 2.7l2.2 1.8L12 6.3M12 9.7l2.2 1.8-2.2 1.8"/></svg>';
 function ab(act,ico,title,isHtml,pressed){
   var b=el('button',{class:'btn sm ab','data-act':act,title:title,'aria-label':title});
   if(isHtml) b.innerHTML=ico; else b.appendChild(el('span',{class:'ico',text:ico}));
   if(pressed!=null) b.setAttribute('aria-pressed',String(pressed));
   return b;
 }
+function mvb(act,ico,title){ var b=ab(act,ico,title); b.classList.add('mvb'); return b; }
+var TCH=window.matchMedia('(pointer:coarse),(max-width:760px)');
+function isTouch(){ return TCH.matches; }
 function buildPage(pg,no){
   var t=tp(pg), col=colOf(pg), card=el('div',{class:'pg'+(UI.selPages.indexOf(pg.id)>=0?' sel':'')+(pg.lock?' locked':'')+(pg.pin?' pinned':''),'data-id':pg.id});
   var filled=slotsFilled(pg), hidden=0, i;
@@ -692,12 +769,13 @@ function buildPage(pg,no){
     t.tight?el('span',{class:'crp '+(t.hot?'hot':'tight'),text:'crop '+t.maxCrop+'%',title:'The most heavily cropped frame in this layout loses '+t.maxCrop+'% of a 3:2 photo at this page size'}):null,
     hidden?el('span',{class:'hid',text:'+'+hidden+' hidden',title:'These photos are kept on the page but this layout has no frame for them.'}):null,
     el('span',{class:'acts'},[
+      mvb('up','\u2191','Move this sheet up'),mvb('dn','\u2193','Move this sheet down'),
       ab('layout','\u25a6','Change this sheet\u2019s layout'),
       ab('look',ICON_LOOK,'Page size and colour for this sheet (overrides the album setting)',true),
       ab('rand',ICON_SHUF,'Randomise: try another good arrangement of this sheet\u2019s photos (a cover gets new photos)',true),
       FLIP[t.id]?ab('flip','\u21c6','Flip to the mirrored layout ('+FLIP[t.id]+'); photos follow their frames'):null,
       ab('clear','\u2298','Empty every frame on this sheet'),
-      ab('copy','\u29c9','Copy this sheet into another workspace'),
+      ab('copy','\u29c9','Copy this sheet into another album tab'),
       ab('lock',ICON_LOCK,pg.lock?'Locked: photos and layout can\u2019t change. Click to unlock.':'Lock this sheet so its photos and layout can\u2019t be changed',true,!!pg.lock),
       ab('pin',ICON_PIN,pg.pin?'Pinned: this sheet stays in its position. Click to unpin.':'Pin this sheet so it can\u2019t be moved',true,!!pg.pin),
       ab('del','\u2715','Remove this sheet')
@@ -788,7 +866,7 @@ function renderTray(){
       });
       return seg;
     })(),
-    UI.picks.length?el('div',{class:'pkbar'},[el('span',{text:'Photos selected'}),el('button',{class:'btn sm','data-clrpick':'1',text:'Clear selection'})]):null
+    UI.picks.length?el('div',{class:'pkbar'},[el('span',{text:isTouch()?UI.picks.length+' selected \u00b7 tap a frame to place':'Photos selected'}),el('button',{class:'btn sm','data-clrpick':'1',text:'Clear selection'})]):null
   ]);
   var grid=el('div',{class:'grid'});
   var list=LIB.filter(function(e){ return UI.filter==='all'||(UI.filter==='star'?!!e.star:UI.filter==='rej'?!!e.rej:(UI.filter==='un'?!counts[e.id]:!!counts[e.id])); });
@@ -873,7 +951,7 @@ function miniSvg(t){
 }
 function usedCount(id){ var n=0; S.pages.forEach(function(pg){ if(pg.tpl===id) n++; }); return n; }
 function openPicker(ctx){
-  PICK=ctx; PICK.kind=ctx.kind||'all'; PICK.orient=ctx.orient||'all';
+  PICK=ctx; PICK.kind=ctx.kind||'all'; PICK.orient=ctx.orient||(ctx.mode==='change'?(tp(pageOf(ctx.pageId)).o||'L'):(S.pages.length?(tp(S.pages[S.pages.length-1]).o||'L'):'L'));
   PICK.sz=ctx.mode==='change'?sizeOf(pageOf(ctx.pageId)):(S.size||'orig');
   $('#pick-title').textContent=(ctx.mode==='change'?'Change layout':(ctx.kind==='Cover'?'Add a cover':(ctx.kind==='Page'?'Add a page':'Add the next sheet')))+' \u00b7 '+SZ[PICK.sz].label;
   $('#pick-foot').textContent=(ctx.mode==='change'?'Photos stay on the page. Frames follow reading order; if the new layout has fewer frames the extra photos stay hidden until a layout has room. ':'')
@@ -888,7 +966,7 @@ function drawPicker(){
     return s;
   }
   f.appendChild(seg([['all','All'],['Cover','Covers'],['Page','Pages']],'kind'));
-  f.appendChild(seg([['all','Any shape'],['L','Landscape'],['P','Portrait']],'orient'));
+  f.appendChild(seg([['L','Landscape'],['P','Portrait']],'orient'));
   var host=$('#pick-cards'); host.innerHTML='';
   var cur=PICK.mode==='change'?pageOf(PICK.pageId).tpl:null;
   GROUPS.forEach(function(g){
@@ -896,7 +974,7 @@ function drawPicker(){
       if(!g.test(t)) return false;
       if(PICK.kind==='Cover'&&t.kind!=='Cover') return false;
       if(PICK.kind==='Page'&&t.kind==='Cover') return false;
-      if(PICK.orient!=='all'&&t.o!==PICK.orient) return false;
+      if(t.o!==PICK.orient) return false;
       return true;
     });
     if(!ts.length) return;
@@ -998,7 +1076,7 @@ function saveFile(name,blob){
   });
 }
 function fileBase(){ return (S.name||'album').replace(/[^\w\- ]+/g,'').trim()||'album'; }
-function wsTag(){ return S.ws.length>1?'_'+(S.ws[S.cur].name.replace(/[^\w\- ]+/g,'').trim()||('Layout '+(S.cur+1))):''; }
+function wsTag(){ return S.ws.length>1?'_'+(S.ws[S.cur].name.replace(/[^\w\- ]+/g,'').trim()||('Album '+(S.cur+1))):''; }
 
 /* ---------- review PDF ---------- */
 var NEUTRAL='"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif';
@@ -1238,18 +1316,18 @@ function openMenu(anchor,items,head){
   MENU=m;
 }
 document.addEventListener('pointerdown',function(e){ if(MENU&&!e.target.closest('.pmenu')) closeMenu(); },true);
-function nextWsName(){ var n=1; for(;;n++){ var nm='Layout '+n; if(!S.ws.some(function(w){ return w.name===nm; })) return nm; } }
+function nextWsName(){ var n=1; for(;;n++){ var nm='Album '+n; if(!S.ws.some(function(w){ return w.name===nm; })) return nm; } }
 function clonePages(arr){ return arr.map(function(pg){ var c=JSON.parse(JSON.stringify(pg)); c.id=nid('g'); delete c.lock; delete c.pin; return c; }); }
 function renderWsBar(){
   var bar=$('#wsbar'); bar.innerHTML='';
   S.ws.forEach(function(w,i){
     var tab=el('div',{class:'wstab w'+i,role:'tab','aria-selected':String(i===S.cur),'data-ws':String(i),title:'Click to open. Double-click the name to rename.'},[
       el('span',{class:'wdot'}), el('span',{class:'wn',text:w.name}), el('span',{class:'wc',text:w.pages.length+(w.pages.length===1?' sheet':' sheets')}),
-      S.ws.length>1?el('button',{class:'wxb','data-wsx':String(i),title:'Delete this workspace','aria-label':'Delete workspace '+w.name,text:'\u2715'}):null
+      S.ws.length>1?el('button',{class:'wxb','data-wsx':String(i),title:'Delete this album tab','aria-label':'Delete album '+w.name,text:'\u2715'}):null
     ]);
     bar.appendChild(tab);
   });
-  if(S.ws.length<3) bar.appendChild(el('button',{class:'btn sm wsadd','data-wsadd':'1',title:'Add a workspace (up to three)',text:'+ Workspace'}));
+  if(S.ws.length<3) bar.appendChild(el('button',{class:'btn sm wsadd','data-wsadd':'1',title:'Add an album tab: a blank one or a copy of this one (up to three). Use them to try different versions of the same album.',text:'+ Album'}));
 }
 function switchWs(i){ if(i===S.cur||!S.ws[i]) return; UI.iso=null; S.cur=i; UI.selPages=[]; UI.anchor=null; $('#scroll').scrollTop=0; changed(); }
 function addWs(copy){
@@ -1264,7 +1342,7 @@ function delWs(i){
   toast('Deleted '+nm,'Undo',undo);
 }
 function startRename(i,span){
-  var w=S.ws[i], inp=el('input',{type:'text',value:w.name,maxlength:'24','aria-label':'Workspace name'});
+  var w=S.ws[i], inp=el('input',{type:'text',value:w.name,maxlength:'24','aria-label':'Album tab name'});
   span.replaceWith(inp); inp.focus(); inp.select(); var done=false;
   function end(ok){ if(done) return; done=true; var v=inp.value.trim(); if(ok&&v) w.name=v; renderWsBar(); saveSoon(); }
   inp.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter') end(true); else if(e.key==='Escape') end(false); });
@@ -1284,7 +1362,7 @@ function copyPagesTo(ids,target){
 function copyMenu(anchor,ids){
   var items=[];
   S.ws.forEach(function(w,i){ if(i!==S.cur) items.push({label:w.name,dot:i,fn:function(){ copyPagesTo(ids,i); }}); });
-  if(S.ws.length<3) items.push({label:'New workspace',fn:function(){ copyPagesTo(ids,'new'); }});
+  if(S.ws.length<3) items.push({label:'New album',fn:function(){ copyPagesTo(ids,'new'); }});
   openMenu(anchor,items,'Copy '+ids.length+' sheet'+(ids.length>1?'s':'')+' to\u2026');
 }
 function flipPage(id){
@@ -1303,7 +1381,7 @@ function flipPage(id){
 }
 $('#wsbar').addEventListener('click',function(e){
   var x=e.target.closest('[data-wsx]'); if(x){ delWs(+x.getAttribute('data-wsx')); return; }
-  var a=e.target.closest('[data-wsadd]'); if(a){ openMenu(a,[{label:'Blank workspace',fn:function(){ addWs(false); }},{label:'Copy of '+S.ws[S.cur].name,fn:function(){ addWs(true); }}],'New workspace'); return; }
+  var a=e.target.closest('[data-wsadd]'); if(a){ openMenu(a,[{label:'Blank album',fn:function(){ addWs(false); }},{label:'Copy of '+S.ws[S.cur].name,fn:function(){ addWs(true); }}],'New album'); return; }
   if(e.target.closest('input')) return;
   var t=e.target.closest('[data-ws]'); if(t) switchWs(+t.getAttribute('data-ws'));
 });
@@ -1363,6 +1441,17 @@ function moveSheets(ids,targetId,before){
   }
   if(next.every(function(pg,i){ return pg===S.pages[i]; })) return;
   mutate(function(){ S.pages=next; });
+}
+function moveSheetStep(id,up){
+  if(UI.iso){ toast('Show all sheets to reorder them.'); return; }
+  if(pageOf(id).pin){ toast('Pinned sheets stay where they are. Unpin it to move it.'); return; }
+  var ids=(UI.selPages.indexOf(id)>=0&&UI.selPages.length>1)?selIdsOrdered():[id];
+  ids=ids.filter(function(i){ return !pageOf(i).pin; });
+  var ix=S.pages.map(function(pg,i){ return ids.indexOf(pg.id)>=0?i:-1; }).filter(function(i){ return i>=0; });
+  if(!ix.length) return;
+  var first=ix[0], last=ix[ix.length-1];
+  if(up){ if(first<=0) return; moveSheets(ids,S.pages[first-1].id,true); }
+  else { if(last>=S.pages.length-1) return; moveSheets(ids,S.pages[last+1].id,false); }
 }
 function sheetDragStart(e,gp){
   var card=gp.closest('.pg'), id=card.dataset.id;
@@ -1430,7 +1519,7 @@ function syncRtab(){
   $$('#rtabs button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-rtab')===UI.rtab)); });
 }
 function showPanel(tab){
-  if(!UI.stats){ UI.stats=true; $('#work').classList.remove('no-stats'); $('#work').classList.add('show-stats'); $('#b-stats').setAttribute('aria-pressed','true'); }
+  if(!UI.stats&&!isTouch()){ UI.stats=true; $('#work').classList.remove('no-stats'); $('#work').classList.add('show-stats'); $('#b-stats').setAttribute('aria-pressed','true'); }
   if(tab){ UI.rtab=tab; syncRtab(); }
 }
 function togglePick(id){
@@ -1572,11 +1661,7 @@ function updUndo(){ $('#b-undo').disabled=!undoS.length; $('#b-redo').disabled=!
 function pushUndo(s){ undoS.push(s); if(undoS.length>100) undoS.shift(); redoS=[]; updUndo(); }
 
 $('#b-photos').onclick=function(){ $('#f-photos').click(); };
-$('#b-folder').onclick=function(){ $('#f-folder').click(); };
 $('#f-photos').onchange=function(e){ ingest(Array.prototype.slice.call(e.target.files)); e.target.value=''; };
-$('#f-folder').onchange=function(e){ ingest(Array.prototype.slice.call(e.target.files)); e.target.value=''; };
-$('#b-cover').onclick=function(){ openPicker({mode:'add',kind:'Cover'}); };
-$('#b-page').onclick=function(){ openPicker({mode:'add',kind:'Page'}); };
 $('#b-undo').onclick=undo; $('#b-redo').onclick=redo;
 /* page-area zoom and pan */
 var ZB=440, scrollEl=$('#scroll');
@@ -1713,7 +1798,7 @@ $('#sw-album').addEventListener('click',function(e){ var b=e.target.closest('.sw
 buildLook();
 
 /* about */
-var VERSION='1.1';
+var VERSION='1.4';
 $('#verTag').textContent='v'+VERSION; $('#aboutVer').textContent=VERSION;
 $('#b-about').onclick=function(){ $('#ov-about').classList.add('on'); };
 
@@ -1788,13 +1873,8 @@ $('#b-tray').onclick=function(e){ UI.tray=!UI.tray; $('#work').classList.toggle(
 $('#b-stats').onclick=function(e){
   UI.stats=!UI.stats; $('#work').classList.toggle('no-stats',!UI.stats); $('#work').classList.toggle('show-stats',UI.stats); e.currentTarget.setAttribute('aria-pressed',String(UI.stats));
 };
-$('#b-theme').onclick=function(){
-  var root=document.documentElement, cur=root.getAttribute('data-theme')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-  var nx=cur==='dark'?'light':'dark'; root.setAttribute('data-theme',nx); ls('cp.theme',nx); syncTheme();
-};
-function curTheme(){ return document.documentElement.getAttribute('data-theme')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); }
-function syncTheme(){ var d=curTheme()==='dark'; $('#b-theme').textContent=d?'Light':'Dark'; $('#b-theme').title=d?'Switch to light mode':'Switch to dark mode'; }
-if(window.matchMedia) try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme); }catch(x){}
+/* theme follows the browser's light/dark setting; an older saved override is dropped */
+try{ localStorage.removeItem('cp.theme'); }catch(x){}
 $$('[data-close]').forEach(function(b){ b.addEventListener('click',closeAll); });
 $$('.ov').forEach(function(o){ o.addEventListener('mousedown',function(e){ if(e.target===o) closeAll(); }); });
 $('#pick-cards').addEventListener('click',function(e){
@@ -1823,10 +1903,11 @@ stage.addEventListener('click',function(e){
   else if(act==='pin') toggleFlag(id,'pin');
   else if(act==='copy') copyMenu(b,[id]);
   else if(act==='del') delPage(id);
+  else if(act==='up'||act==='dn') moveSheetStep(id,act==='up');
 });
 
 /* pan a photo inside its frame */
-var pan=null;
+var pan=null, panEndAt=0;
 pagesEl.addEventListener('pointerdown',function(e){
   if(e.button!==0) return;
   var fr=e.target.closest('.fr.has'); if(!fr||e.target.closest('.fx')) return;
@@ -1847,7 +1928,7 @@ pagesEl.addEventListener('pointermove',function(e){
 });
 function endPan(e){
   if(!pan||(e&&e.pointerId!==pan.id)) return;
-  if(pan.moved){ pushUndo(pan.before); saveSoon(); }
+  if(pan.moved){ pushUndo(pan.before); saveSoon(); panEndAt=Date.now(); }
   pan=null;
 }
 pagesEl.addEventListener('pointerup',endPan);
@@ -1958,10 +2039,117 @@ document.addEventListener('keydown',function(e){
   }
 });
 
+/* ---------- touch: tap to place, tap a photo to adjust ---------- */
+UI.fsel=null; UI.swap=null;
+function applyFsel(){
+  $$('.fr.fsel,.fr.swapsrc').forEach(function(n){ n.classList.remove('fsel','swapsrc'); });
+  var fb=$('#fbar');
+  if(!UI.fsel||!isTouch()){ fb.hidden=true; return; }
+  var pg=pageOf(UI.fsel.page), sl=pg&&pg.slots[UI.fsel.idx];
+  if(!sl||!sl.p){ UI.fsel=null; UI.swap=null; fb.hidden=true; return; }
+  var card=$('.pg[data-id="'+UI.fsel.page+'"]',pagesEl), fr=card&&card.querySelector('.fr[data-i="'+UI.fsel.idx+'"]');
+  if(fr) fr.classList.add(UI.swap?'swapsrc':'fsel');
+  fb.hidden=false; $('[data-fb="sw"]',fb).textContent=UI.swap?'Cancel swap':'Swap';
+}
+var _rp=renderPages; renderPages=function(){ _rp.apply(this,arguments); applyFsel(); if(isTouch()&&!UI.userZoom&&!UI.fitDone&&pagesEl.querySelector('.pg')){ UI.fitDone=true; fitPages(); } };
+function openTray(){ if(!UI.tray){ UI.tray=true; $('#work').classList.remove('no-tray'); $('#b-tray').setAttribute('aria-pressed','true'); } }
+stage.addEventListener('click',function(e){
+  if(!isTouch()) return;
+  var paper=e.target.closest&&e.target.closest('.paper'); if(!paper||!pagesEl.contains(paper)) return;
+  if(Date.now()-panEndAt<350){ e.stopPropagation(); return; }
+  var fr=e.target.closest('.fr'), pgId=paper.parentNode.dataset.id, pg=pageOf(pgId); if(!pg) return;
+  e.stopPropagation();
+  if(!fr){ var pk0=pickIds(); if(pk0.length){ UI.picks=[]; UI.tplSel=null; fillPage(pgId,pk0); } else { UI.fsel=null; UI.swap=null; applyFsel(); } return; }
+  var idx=+fr.dataset.i, picks=pickIds(), has=pg.slots[idx]&&pg.slots[idx].p;
+  if(UI.swap){
+    var a=UI.swap; UI.swap=null;
+    if(a.page===pgId&&a.idx===idx){ applyFsel(); return; }
+    UI.fsel={page:pgId,idx:idx}; swapSlots(a,{page:pgId,idx:idx}); applyFsel(); return;
+  }
+  if(picks.length){ UI.picks=[]; UI.tplSel=null; UI.fsel={page:pgId,idx:idx}; placeIds(pgId,idx,picks); return; }
+  if(has){ UI.fsel=(UI.fsel&&UI.fsel.page===pgId&&UI.fsel.idx===idx)?null:{page:pgId,idx:idx}; applyFsel(); return; }
+  UI.fsel=null; applyFsel(); openTray(); renderTray(); toast('Tap a photo in the tray, then tap this frame.');
+},true);
+$('#fbar').addEventListener('click',function(e){
+  var b=e.target.closest('[data-fb]'); if(!b||!UI.fsel) return;
+  var k=b.getAttribute('data-fb'), f=UI.fsel, pg=pageOf(f.page), sl=pg&&pg.slots[f.idx];
+  if(k==='x'){ UI.fsel=null; UI.swap=null; applyFsel(); return; }
+  if(!sl) return;
+  if(k==='sw'){ UI.swap=UI.swap?null:{page:f.page,idx:f.idx}; applyFsel(); if(UI.swap) toast('Tap the frame to swap with.'); return; }
+  if(isLocked(f.page,'change it')) return;
+  if(k==='rm'){ UI.fsel=null; clearSlot(f.page,f.idx); return; }
+  mutate(function(){ if(k==='zi') sl.s=clamp(sl.s*1.2,1,6); else if(k==='zo') sl.s=clamp(sl.s/1.2,1,6); else if(k==='rs'){ sl.s=1; sl.x=.5; sl.y=.5; } });
+});
+/* on a phone the pages fit the screen width */
+function fitPages(){
+  if(!isTouch()) return;
+  var mx=0, cs=getComputedStyle(pagesEl);
+  $$('.pg',pagesEl).forEach(function(c){ mx=Math.max(mx,c.getBoundingClientRect().width); });
+  var avail=pagesEl.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var np=mx?UI.pw*avail/mx:(avail/1.08);
+  setZoom(np/ZB*100);
+}
+var fitT=null;
+window.addEventListener('resize',function(){ clearTimeout(fitT); fitT=setTimeout(function(){ if(!UI.userZoom) fitPages(); },200); });
+$('#size').addEventListener('input',function(){ UI.userZoom=true; });
+
+/* ---------- settings panel ---------- */
+var SETP=$('#setpanel'), SETB=$('#b-set');
+function setOpen(on){
+  if(on){ expOpen(false); var r=SETB.getBoundingClientRect(); SETP.hidden=false; SETP.style.top=(r.bottom+6)+'px'; SETP.style.left=Math.max(8,Math.min(window.innerWidth-SETP.offsetWidth-8,r.right-SETP.offsetWidth))+'px'; }
+  else SETP.hidden=true;
+  SETB.setAttribute('aria-expanded',String(!!on));
+}
+SETB.onclick=function(e){ e.stopPropagation(); setOpen(SETP.hidden); };
+document.addEventListener('pointerdown',function(e){ if(!SETP.hidden&&!e.target.closest('#setpanel')&&!e.target.closest('#b-set')) setOpen(false); },true);
+window.addEventListener('resize',function(){ if(!SETP.hidden) setOpen(false); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!SETP.hidden){ setOpen(false); SETB.focus(); } },true);
+
+/* ---------- export panel ---------- */
+var EXP=$('#exppanel'), EXPB=$('#b-expmenu');
+function expOpen(on){
+  if(on){ if(typeof setOpen==='function'&&!SETP.hidden) setOpen(false); var r=EXPB.getBoundingClientRect(); EXP.hidden=false; EXP.style.top=(r.bottom+6)+'px'; EXP.style.left=Math.max(8,Math.min(window.innerWidth-EXP.offsetWidth-8,r.right-EXP.offsetWidth))+'px'; }
+  else EXP.hidden=true;
+  EXPB.setAttribute('aria-expanded',String(!!on));
+}
+EXPB.onclick=function(e){ e.stopPropagation(); expOpen(EXP.hidden); };
+EXP.addEventListener('click',function(e){ if(e.target.closest('.expi')) expOpen(false); });
+document.addEventListener('pointerdown',function(e){ if(!EXP.hidden&&!e.target.closest('#exppanel')&&!e.target.closest('#b-expmenu')) expOpen(false); },true);
+window.addEventListener('resize',function(){ if(!EXP.hidden) expOpen(false); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!EXP.hidden){ expOpen(false); EXPB.focus(); } },true);
+
+/* ---------- help bar: explains whatever you point at, using each control's own description ---------- */
+var HB=$('#helpbar'), HELP_DEF=HB.textContent, HELP_ON=false;
+function helpLabel(n){
+  var t=(n.getAttribute('aria-label')||'').trim();
+  if(!t){ var b=n.querySelector&&n.querySelector('b'); t=(b?b.textContent:(n.children.length?'':n.textContent)||'').trim(); }
+  return t.length<=28?t:'';
+}
+function helpShow(e){
+  if(!HELP_ON) return;
+  var n=e.target&&e.target.closest?e.target.closest('[title],[data-help]'):null;
+  while(n&&!(n.getAttribute('title')||n.getAttribute('data-help'))) n=n.parentElement&&n.parentElement.closest('[title],[data-help]');
+  if(n&&n.hasAttribute('title')){ n.setAttribute('data-help',n.getAttribute('title')); n.setAttribute('data-ht','1'); n.removeAttribute('title'); }
+  HB.textContent='';
+  if(!n){ HB.textContent=HELP_DEF; return; }
+  var lab=helpLabel(n), tx=n.getAttribute('data-help');
+  if(lab&&tx.indexOf(lab)!==0){ var b=document.createElement('b'); b.textContent=lab; HB.appendChild(b); }
+  HB.appendChild(document.createTextNode(tx));
+}
+function helpOn(on){
+  HELP_ON=on; HB.hidden=!on; $('#b-help').setAttribute('aria-pressed',String(on));
+  if(on){ HB.textContent=HELP_DEF; }
+  else $$('[data-ht]').forEach(function(n){ n.setAttribute('title',n.getAttribute('data-help')); n.removeAttribute('data-help'); n.removeAttribute('data-ht'); });
+}
+$('#b-help').onclick=function(){ helpOn(!HELP_ON); };
+document.addEventListener('mouseover',helpShow);
+document.addEventListener('focusin',helpShow);
+document.addEventListener('mouseleave',function(){ if(HELP_ON) HB.textContent=HELP_DEF; });
+
 /* start */
 (function boot(){
-  var th=ls('cp.theme'); if(th) document.documentElement.setAttribute('data-theme',th); syncTheme();
   updZoomUI(); syncTools(); syncRtab();
+  if(isTouch()){ UI.tray=false; $('#work').classList.add('no-tray'); $('#b-tray').setAttribute('aria-pressed','false'); }
   if(window.innerWidth<1000){ UI.stats=false; $('#b-stats').setAttribute('aria-pressed','false'); }
   idbOpen().then(function(db){
     idb=db;
@@ -1974,7 +2162,7 @@ function loadAlbumQuiet(txt){
   var a=JSON.parse(txt); if(!a||(a.app!=='collage-preview'&&a.app!=='mosaic')) return false;
   return loadAlbum(txt);
 }
-window.__cp={vars:vars,VT:VT,tp:tp,SIZES:SIZES,COLS:COLS,setAlbumSize:setAlbumSize,setAlbumColor:setAlbumColor,setLook:setLook,lookMenu:lookMenu,sizeOf:sizeOf,colOf:colOf,buildJpegs:buildJpegs,zipStore:zipStore,applyCapGeometry:applyCapGeometry,CAPs:function(){return CAP;},toggleIso:toggleIso,switchWs:switchWs,addWs:addWs,delWs:delWs,copyPagesTo:copyPagesTo,flipPage:flipPage,placementAll:placementAll,recommend:recommend,bestAssign:bestAssign,togglePick:togglePick,createFromRec:createFromRec,moveSheets:moveSheets,VERSION:'1.1',buildReviewPDF:buildReviewPDF,setZoom:setZoom,UI:UI,CAP:function(){return CAP;},layoutJSON:layoutJSON,ingest:ingest,addPage:addPage,placeIds:placeIds,S:function(){return S;},LIB:function(){return LIB;},TPL:TPL};
+window.__cp={vars:vars,VT:VT,tp:tp,SIZES:SIZES,COLS:COLS,setAlbumSize:setAlbumSize,setAlbumColor:setAlbumColor,setLook:setLook,lookMenu:lookMenu,sizeOf:sizeOf,colOf:colOf,buildJpegs:buildJpegs,zipStore:zipStore,applyCapGeometry:applyCapGeometry,CAPs:function(){return CAP;},toggleIso:toggleIso,switchWs:switchWs,addWs:addWs,delWs:delWs,copyPagesTo:copyPagesTo,flipPage:flipPage,placementAll:placementAll,recommend:recommend,bestAssign:bestAssign,togglePick:togglePick,createFromRec:createFromRec,moveSheets:moveSheets,VERSION:'1.4',buildReviewPDF:buildReviewPDF,setZoom:setZoom,UI:UI,CAP:function(){return CAP;},layoutJSON:layoutJSON,ingest:ingest,addPage:addPage,placeIds:placeIds,S:function(){return S;},LIB:function(){return LIB;},TPL:TPL};
 })();
 </script>
 </body>
