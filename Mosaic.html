@@ -39,7 +39,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .grp{display:flex;align-items:center;gap:6px}
 .sep{width:1px;align-self:stretch;background:var(--line)}
 .btn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--muted)}
+@media (hover:hover){.btn:hover{border-color:var(--muted)}}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
 .btn.sm{padding:2px 7px;font-size:12px}
@@ -72,7 +72,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .exppanel h4+.expi{margin-top:0}
 .exppanel .expi+h4{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
 .expi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:6px 8px;cursor:pointer}
-.expi:hover,.expi:focus-visible{background:var(--panel2)}
+.expi:focus-visible{background:var(--panel2)}
+@media (hover:hover){.expi:hover{background:var(--panel2)}}
 .expi b{font-weight:600}.expi span{color:var(--muted);font-size:12px}
 .expi:disabled{opacity:.4;cursor:default}
 #b-help[aria-pressed="true"],#b-expmenu[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
@@ -82,7 +83,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <div id="app">
   <header class="bar">
-    <span class="brand">Mosaic <span class="ver" id="verTag">v1.4</span></span>
+    <span class="brand">Mosaic <span class="ver" id="verTag">v1.5</span></span>
     <span class="sep"></span>
     <div class="grp g-add">
       <button class="btn" id="b-photos" title="Choose photos to add to the tray. To add many at once, pick them all in the file window with Ctrl + A.">Add photos</button>
@@ -104,30 +105,31 @@ button,input,select,textarea{font:inherit;color:inherit}
     </div>
     <input id="f-photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>
     <input id="f-album" type="file" accept=".json,application/json" hidden>
-    <div class="exppanel setpanel" id="setpanel" role="dialog" aria-label="Settings" hidden>
-      <h4>Album</h4>
-      <div class="srow" title="The name of this album. It is used for saved files."><label class="lbl2" for="album-name">Name</label>
-        <input id="album-name" class="name" type="text" value="Untitled album" aria-label="Album name" maxlength="80"></div>
-      <h4>Caption</h4>
-      <div class="srow" title="One caption text for the whole album, shown on every page layout that has a caption area. Switch it off and the photo frames grow to fill the caption strip.">
-        <label class="chk2"><input type="checkbox" id="cap-on" checked> Show</label>
-        <input id="cap-text" class="name" type="text" value="Event - Country, Month Year" aria-label="Caption text for the album" maxlength="80"></div>
-      <h4>Pages</h4>
-      <div class="srow" title="Page size for the whole album. Any single sheet can override it from its own header (the half-filled page button)."><label class="lbl2" for="sz-album">Size</label>
-        <select id="sz-album" class="sel2" aria-label="Page size for the whole album"></select></div>
-      <div class="srow" title="Paper colour for the whole album. Any single sheet can override it from its own header."><span class="lbl2">Paper colour</span>
-        <span class="swatches" id="sw-album" role="group" aria-label="Page colour for the whole album"></span></div>
-    </div>
-    <div class="exppanel" id="exppanel" role="menu" hidden>
-      <h4>Images</h4>
-      <button class="expi" id="b-pdf" role="menuitem" title="Every sheet in one PDF file"><b>PDF</b><span>All sheets in one file.</span></button>
-      <button class="expi" id="b-jpg" role="menuitem" title="Save every sheet as a JPEG (4000 px on the long edge, a zip if there is more than one sheet). Uses your original photo files when they are loaded in this session."><b>JPEGs</b><span>One 4000 px JPEG per sheet.</span></button>
-      <h4>Album data</h4>
-      <button class="expi" id="b-album" role="menuitem" title="Copy, download or load the album file"><b>Album file</b><span>Save or load the album.</span></button>
-      <button class="expi" id="b-sheet" role="menuitem" title="Which photo is in which frame, page by page"><b>Frame list</b><span>Photo in each frame.</span></button>
-      <button class="expi" id="b-export" role="menuitem" title="Pages, layouts and photo file names as JSON"><b>Layout data</b><span>Pages and layouts as JSON.</span></button>
-    </div>
   </header>
+  <div class="exppanel setpanel" id="setpanel" role="dialog" aria-label="Settings" hidden>
+    <h4>Album</h4>
+    <div class="srow" title="The name of this album. It is used for saved files."><label class="lbl2" for="album-name">Name</label>
+      <input id="album-name" class="name" type="text" value="Untitled album" aria-label="Album name" maxlength="80"></div>
+    <h4>Caption</h4>
+    <div class="srow" title="One caption text for the whole album, shown on every page layout that has a caption area. Switch it off and the photo frames grow to fill the caption strip.">
+      <label class="chk2"><input type="checkbox" id="cap-on" checked> Show</label>
+      <input id="cap-text" class="name" type="text" value="Event - Country, Month Year" aria-label="Caption text for the album" maxlength="80"></div>
+    <h4>Pages</h4>
+    <div class="srow" title="Page size for the whole album. Any single sheet can override it from its own header (the half-filled page button)."><label class="lbl2" for="sz-album">Size</label>
+      <select id="sz-album" class="sel2" aria-label="Page size for the whole album"></select></div>
+    <div class="srow" title="Paper colour for the whole album. Any single sheet can override it from its own header."><span class="lbl2">Paper colour</span>
+      <span class="swatches" id="sw-album" role="group" aria-label="Page colour for the whole album"></span></div>
+  </div>
+  <div class="exppanel" id="exppanel" role="menu" hidden>
+    <h4>Images</h4>
+    <button class="expi" id="b-pdf" role="menuitem" title="Every sheet in one PDF file"><b>PDF</b><span>All sheets in one file.</span></button>
+    <button class="expi" id="b-jpg" role="menuitem" title="Save every sheet as a JPEG (4000 px on the long edge, a zip if there is more than one sheet). Uses your original photo files when they are loaded in this session."><b>JPEGs</b><span>One 4000 px JPEG per sheet.</span></button>
+    <h4>Album data</h4>
+    <button class="expi" id="b-album" role="menuitem" title="Copy, download or load the album file"><b>Album file</b><span>Save or load the album.</span></button>
+    <button class="expi" id="b-sheet" role="menuitem" title="Which photo is in which frame, page by page"><b>Frame list</b><span>Photo in each frame.</span></button>
+    <button class="expi" id="b-export" role="menuitem" title="Pages, layouts and photo file names as JSON"><b>Layout data</b><span>Pages and layouts as JSON.</span></button>
+  </div>
+
 
   <div class="work" id="work">
     <aside id="tray" aria-label="Photo tray"></aside>
@@ -162,7 +164,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .th .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .th .bdg{position:absolute;top:7px;right:7px;background:var(--accent);color:var(--accent-ink);border-radius:9px;min-width:18px;padding:0 5px;font-size:11px;font-weight:700;text-align:center}
 .th .rm{position:absolute;top:7px;left:7px;border:0;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;padding:0 5px;font-size:14px;opacity:0}
-.th:hover .rm{opacity:1}.th .rm:disabled{display:none}
+@media (hover:hover){.th:hover .rm{opacity:1}}.th .rm:disabled{display:none}
 .th.missing .pic{border:1px dashed var(--line);background:transparent}
 .th.err .pic{color:var(--danger)}
 #tray .empty{grid-column:1/-1;color:var(--muted);padding:14px 4px;line-height:1.5}
@@ -181,7 +183,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pghead .hid{color:var(--warn)}
 .pghead .acts{margin-left:auto;display:flex;gap:4px;flex:none}
 .ab .ico{font-size:15px;line-height:1}.ab .ico+.lb{margin-left:4px}
-.ab.x:hover{color:var(--warn)}
+@media (hover:hover){.ab.x:hover{color:var(--warn)}}
 .paper{position:relative;outline:1px solid rgba(128,128,128,.3);background:var(--pbg,#fff);box-shadow:var(--shadow);container-type:inline-size;flex:none}
 .paper.over{outline:3px solid var(--accent)}
 .fr{position:absolute;background:var(--frame);overflow:hidden}
@@ -193,7 +195,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .fr .im{position:absolute;max-width:none;user-select:none;pointer-events:none;display:block}
 .fx{position:absolute;top:3px;width:23px;height:23px;border:0;border-radius:4px;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;padding:0}
 .fx.rm{right:3px}.fx.gr{left:3px;cursor:grab}
-.fr:hover .fx{opacity:1}
+@media (hover:hover){.fr:hover .fx{opacity:1}}
 .dense .fx svg{width:11px;height:11px}.dense .fx{width:14px;height:14px;font-size:9px;top:2px}.dense .fx.rm{right:2px}.dense .fx.gr{left:2px}
 .cap{position:absolute;display:flex;align-items:center;justify-content:flex-end;color:var(--ptx,#161616);white-space:nowrap;pointer-events:none;font-family:"Myriad Pro","Segoe UI",system-ui,sans-serif}
 .ttl{position:absolute;display:flex;align-items:center;justify-content:center;color:var(--ptx,#161616);pointer-events:none;text-align:center;font-family:"Myriad Pro","Segoe UI",system-ui,sans-serif;outline:1px dashed #c9c7c1;outline-offset:-1px}
@@ -240,7 +242,7 @@ body.dragfiles .dropveil{display:grid}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
-.card:hover{border-color:var(--accent)}
+@media (hover:hover){.card:hover{border-color:var(--accent)}}
 .card.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .card .sv{height:112px;display:grid;place-items:center;background:var(--stage);border-radius:5px}
 .card svg{max-width:92%;max-height:100px;display:block}
@@ -287,7 +289,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .compact .ab{padding:1px 4px}
 .compact .pg{min-width:124px}
 .sech{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;margin-top:12px;font-weight:600;text-align:left}
-.sech:hover{border-color:var(--muted)}
+@media (hover:hover){.sech:hover{border-color:var(--muted)}}
 .sech small{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .sech .caret{display:inline-block;width:1em;font-style:normal;transition:transform .12s}
 .sech[aria-expanded="false"] .caret{transform:rotate(-90deg)}
@@ -307,13 +309,13 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 <style>
 .compact .pg{width:calc(var(--u) * var(--tw) + 22px)}
 .pg{padding:8px 10px 10px;border:1px solid rgba(128,128,128,.3);border-radius:10px;position:relative}
-.pg:hover{border-color:rgba(128,128,128,.55)}
+@media (hover:hover){.pg:hover{border-color:rgba(128,128,128,.55)}}
 .pg.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .pg.sel .pghead .no{color:var(--accent)}
 .pg.moving{opacity:.38}
 .pghead{cursor:pointer}
 .pgrip{cursor:grab;color:var(--muted);display:grid;place-items:center;padding:2px 3px;border-radius:4px}
-.pgrip:hover{background:var(--panel2);color:var(--text)}
+@media (hover:hover){.pgrip:hover{background:var(--panel2);color:var(--text)}}
 .pg.drop-before::before,.pg.drop-after::after,.pg.drop-above::before,.pg.drop-below::after{content:'';position:absolute;background:var(--accent);border-radius:2px;z-index:8}
 .pg.drop-before::before,.pg.drop-after::after{top:-4px;bottom:-4px;width:4px}
 .pg.drop-before::before{left:-13px}.pg.drop-after::after{right:-13px}
@@ -321,7 +323,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .pg.drop-above::before{top:-15px}.pg.drop-below::after{bottom:-15px}
 .addrow{flex:0 0 100%}
 .addph{width:calc(var(--u) * 4000 + 22px);height:calc(var(--u) * 3000 + 56px);min-width:70px;min-height:70px;border:2px dashed var(--xline);border-radius:10px;background:transparent;color:var(--muted);display:grid;place-content:center;justify-items:center;gap:2px;cursor:pointer}
-.addph:hover{border-color:var(--accent);color:var(--accent)}
+@media (hover:hover){.addph:hover{border-color:var(--accent);color:var(--accent)}}
 .addph .plus{font-size:44px;line-height:1;font-weight:300}
 .addph .lab{font-size:12px}
 #selbar{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;box-shadow:var(--shadow);z-index:12;white-space:nowrap}
@@ -358,13 +360,13 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .wstab .wn{min-width:2ch}.wstab .wc{color:var(--muted);font-weight:400;font-size:11px}
 .wstab input{font:inherit;width:11ch;padding:0 2px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text)}
 .wstab .wxb{border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:5px;padding:1px 6px;font-size:12px;line-height:1.2}
-.wstab .wxb:hover{background:var(--panel2);color:var(--warn)}
+@media (hover:hover){.wstab .wxb:hover{background:var(--panel2);color:var(--warn)}}
 .wdot{width:9px;height:9px;border-radius:50%;background:var(--wc);flex:none}
 .wsadd{flex:none}
 .th .bdgs{position:absolute;top:7px;right:7px;display:flex;gap:3px}
 .th .bdg{position:static;background:var(--wc,var(--accent));color:#fff}
 .th .bdg{border:0;cursor:pointer;font-family:inherit;line-height:1.5;transition:box-shadow .12s}
-.th .bdg:hover{filter:brightness(1.1)}
+@media (hover:hover){.th .bdg:hover{filter:brightness(1.1)}}
 .th .bdg.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--wc)}
 .isobar{flex:1 0 100%;display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--wc);border-radius:9px;background:color-mix(in srgb,var(--wc) 10%,transparent);font-size:12.5px}
 .isobar .isot{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -373,7 +375,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .ctip .m{color:var(--muted);font-size:11px}
 .pmenu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px;min-width:170px;display:flex;flex-direction:column}
 .pmi{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--text);padding:6px 9px;border-radius:5px;cursor:pointer;font:inherit;font-size:12.5px;text-align:left}
-.pmi:hover{background:var(--panel2)}
+@media (hover:hover){.pmi:hover{background:var(--panel2)}}
 .pmh{padding:4px 9px;color:var(--muted);font-size:11px}
 </style>
 <style>
@@ -383,9 +385,11 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 .pg.locked .fr.has{cursor:default}
 .pg.pinned .pgrip{opacity:.3;cursor:not-allowed}
 .th .star{position:absolute;right:7px;bottom:26px;border:0;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;padding:0 5px;font-size:15px;line-height:1.3;opacity:0}
-.th:hover .star,.th .star.on{opacity:1}
+.th .star.on{opacity:1}
+@media (hover:hover){.th:hover .star{opacity:1}}
 .th .rej{position:absolute;left:7px;bottom:26px;border:0;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;padding:0 5px;font-size:15px;line-height:1.3;opacity:0}
-.th:hover .rej,.th .rej.on{opacity:1}
+.th .rej.on{opacity:1}
+@media (hover:hover){.th:hover .rej{opacity:1}}
 .th .rej.on{background:#c0392b;color:#fff}
 .th.isrej .pic img{opacity:.3;filter:grayscale(1)}
 .th.isrej .nm{text-decoration:line-through}
@@ -439,9 +443,7 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
   <div class="mh"><div><h3 id="about-title" style="font-size:20px">Mosaic</h3><div style="color:var(--muted);font-size:12px;margin-top:2px">Version <span id="aboutVer">1.4</span> &middot; 29 December 2026</div></div><button class="btn sm x" data-close>Close</button></div>
   <div class="mb">
     <p class="about-p">Multi-photo collage generator with optional caption.</p>
-    <p class="about-p">Concept, direction and testing: <strong>Mike Kingdon</strong><br><a href="https://www.takingthemike.com" target="_blank" rel="noopener">www.takingthemike.com</a><br>Instagram <a href="https://www.instagram.com/taking_the_mike" target="_blank" rel="noopener">@taking_the_mike</a><br>Design and engineering: <strong>Claude</strong> (Anthropic)</p>
-    <p class="about-p" style="margin-top:10px"><em>For me, photography is all about storytelling. I hope this app helps you create and share some memorable stories. &mdash; Mike</em></p>
-    <p class="about-p" style="margin-top:4px"><em>Built from a photographer&rsquo;s brief and a lot of testing. I hope it saves you some time. &mdash; Claude</em></p>
+    <p class="about-p">Concept, direction and testing: <strong>Mike Kingdon</strong><br><a href="https://www.takingthemike.com" target="_blank" rel="noopener">www.takingthemike.com</a><br>Instagram <a href="https://www.instagram.com/taking_the_mike" target="_blank" rel="noopener">@taking_the_mike</a><br>Design and engineering: <strong>Claude</strong> (Anthropic)<br>Additional testing: <strong>Jackie Kobin</strong></p>
     <p class="about-note">Application runs within your browser and photos are never uploaded or leave your device. Free software under the MIT licence.</p>
   </div>
 </div></div>
@@ -1798,7 +1800,7 @@ $('#sw-album').addEventListener('click',function(e){ var b=e.target.closest('.sw
 buildLook();
 
 /* about */
-var VERSION='1.4';
+var VERSION='1.5';
 $('#verTag').textContent='v'+VERSION; $('#aboutVer').textContent=VERSION;
 $('#b-about').onclick=function(){ $('#ov-about').classList.add('on'); };
 

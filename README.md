@@ -34,7 +34,7 @@ Concept and direction by Mike Kingdon ([www.takingthemike.com](https://www.takin
 - Photos are not stored. After reopening, add the same photos again and they match up by file name. The layout autosaves in your browser; use **Export > Save / load album** to move it between computers.
 - **Export > Layout data (JSON)** and **Frame list** give you the page and frame data as text, for use in other tools such as Photoshop. There is no Photoshop script yet.
 - The layouts were drawn for 4:3 pages and are rescaled for the other sizes, so some (the wide two-frame stacks, for example) crop photos heavily at certain sizes. Treat the crop figures as your guide. The panorama sheet keeps its own 16:9 shape at every size.
-- This is version 1.4. It was tested in headless Chrome (desktop, and phone touch emulation) with synthetic photos, not yet on a real phone, so expect rough edges. Bug reports are welcome as GitHub issues.
+- This is version 1.5. It was tested in headless Chrome (desktop, and phone touch emulation) with synthetic photos, not yet on a real phone, so expect rough edges. Bug reports are welcome as GitHub issues.
 
 ## Licence
 
