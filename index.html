@@ -89,7 +89,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <button class="btn" id="b-photos" title="Choose photos to add to the tray. To add many at once, pick them all in the file window with Ctrl + A.">Add photos</button>
     </div>
     <div class="grp g-build">
-      <button class="btn" id="b-auto" title="Rebuild this album automatically: a random cover, then pages in file order using starred photos (or all photos if none are starred), never rejected ones. Locked and pinned sheets stay. Undo brings the old sheets back.">Auto arrange</button>
+      <button class="btn" id="b-auto" title="Rebuild this album automatically: a random cover, then pages using starred photos (or all photos if none are starred), never rejected ones. Opens options first. Locked and pinned sheets stay. Undo brings the old sheets back.">Auto arrange</button>
     </div>
     <div class="grp g-undo">
       <button class="btn" id="b-undo" title="Undo (Ctrl+Z)">Undo</button>
@@ -98,7 +98,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <div class="grp g-right" style="margin-left:auto">
       <button class="btn" id="b-expmenu" aria-haspopup="true" aria-expanded="false" title="PDF, JPEGs, album file and layout data">Export</button>
       <button class="btn" id="b-tray" aria-pressed="true" title="Show or hide the photo tray on the left">Photos</button>
-      <button class="btn" id="b-stats" aria-pressed="true" title="Show or hide the right-hand panel (Stats and Templates)">Panel</button>
+      <button class="btn" id="b-stats" aria-pressed="true" title="Show or hide the right-hand panel (Stats and Suggested layouts)">Panel</button>
       <button class="btn" id="b-set" aria-haspopup="true" aria-expanded="false" title="Album name, caption, page size and paper colour">Settings</button>
       <button class="btn" id="b-help" aria-pressed="false" title="Turn help on: a bar appears at the bottom and explains whatever you point at. Click again to hide it.">Help</button>
       <button class="btn" id="b-about" aria-haspopup="dialog" title="About Mosaic">About</button>
@@ -142,7 +142,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div id="fbar" hidden role="toolbar" aria-label="Photo in this frame"><button class="btn" data-fb="zo" aria-label="Zoom the photo out">&minus;</button><button class="btn" data-fb="zi" aria-label="Zoom the photo in">+</button><button class="btn" data-fb="rs">Reset</button><button class="btn" data-fb="sw">Swap</button><button class="btn" data-fb="rm">Remove</button><button class="btn pri" data-fb="x">Done</button></div>
       <div class="hint" id="helpbar" hidden>Drag a photo to reposition it &middot; Ctrl + scroll over a photo zooms it &middot; double-click resets &middot; use the handle in a frame&rsquo;s corner to swap frames, or drag it back to the tray to remove &middot; Zoom / Pan moves around the page area &middot; click a sheet&rsquo;s header to select it, drag its grip to reorder</div></main>
     <aside id="stats" aria-label="Side panel">
-      <div class="rtabs"><div class="seg" id="rtabs"><button data-rtab="stats" aria-pressed="true">Stats</button><button data-rtab="recs" aria-pressed="false">Templates</button></div></div>
+      <div class="rtabs"><div class="seg" id="rtabs"><button data-rtab="stats" aria-pressed="true">Stats</button><button data-rtab="recs" aria-pressed="false">Suggested</button></div></div>
       <div id="stats-body"></div>
       <div id="recs-body" hidden></div>
     </aside>
@@ -330,6 +330,19 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
 #selbar[hidden]{display:none}
 #selbar span{margin:0 6px 0 4px;font-weight:600}
 .th.pick{outline:2px solid var(--accent);outline-offset:-1px}
+.th .ord{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;border-radius:7px;background:#f2b134;color:#1b1b1b;font:700 16px/30px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px rgba(0,0,0,.55);pointer-events:none}
+.pkbar .btn[disabled]{opacity:.45}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.chk b{display:block;font-weight:600}
+.chk small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.mf.act{display:flex;gap:8px;justify-content:flex-end;color:inherit}
+#tray .dh{grid-column:1/-1;position:sticky;top:-10px;z-index:2;background:var(--panel);padding:8px 2px 4px;margin:0;font-size:12px;font-weight:600;color:var(--text);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+#tray .dh span{color:var(--muted);font-weight:400}
+#tray h2 .hl{display:flex;align-items:center;gap:8px}
+#tray h2 .hl .btn{text-transform:none;letter-spacing:0;font-size:11px;padding:2px 8px;font-weight:500}
+#tray h2 .hl .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+#tray h2{flex-wrap:wrap;align-items:center}
 .th .pk{position:absolute;left:7px;bottom:25px;background:var(--accent);color:var(--accent-ink);border-radius:9px;min-width:18px;padding:0 5px;font-size:11px;font-weight:700;text-align:center}
 .th{cursor:pointer}
 .pkbar{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--accent)}
@@ -440,12 +453,21 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
   <div class="mf">Frames are numbered in reading order, left to right then top to bottom, the same order as the Build sheet. Empty frames have photo set to null.</div>
 </div></div>
 <div class="ov" id="ov-about" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="modal narrow">
-  <div class="mh"><div><h3 id="about-title" style="font-size:20px">Mosaic</h3><div style="color:var(--muted);font-size:12px;margin-top:2px">Version <span id="aboutVer">1.4</span> &middot; 29 December 2026</div></div><button class="btn sm x" data-close>Close</button></div>
+  <div class="mh"><div><h3 id="about-title" style="font-size:20px">Mosaic</h3><div style="color:var(--muted);font-size:12px;margin-top:2px">Version <span id="aboutVer">1.4</span> &middot; 31 December 2026</div></div><button class="btn sm x" data-close>Close</button></div>
   <div class="mb">
     <p class="about-p">Multi-photo collage generator with optional caption.</p>
     <p class="about-p">Concept, direction and testing: <strong>Mike Kingdon</strong><br><a href="https://www.takingthemike.com" target="_blank" rel="noopener">www.takingthemike.com</a><br>Instagram <a href="https://www.instagram.com/taking_the_mike" target="_blank" rel="noopener">@taking_the_mike</a><br>Design and engineering: <strong>Claude</strong> (Anthropic)<br>Additional testing: <strong>Jackie Kobin</strong></p>
-    <p class="about-note">Application runs within your browser and photos are never uploaded or leave your device. Free software under the MIT licence.</p>
+    <p class="about-note">Runs in your browser. Photos stay on your device: no uploads, no servers, no AI. Free software under the MIT licence.</p>
   </div>
+</div></div>
+<div class="ov" id="ov-auto" role="dialog" aria-modal="true" aria-labelledby="auto-title"><div class="modal narrow">
+  <div class="mh"><h3 id="auto-title">Auto arrange</h3><button class="btn sm x" data-close>Close</button></div>
+  <div class="mb">
+    <label class="chk"><input type="checkbox" id="au-day"><span><b>Group by day</b><small>Photos from different days never share a sheet.</small></span></label>
+    <label class="chk"><input type="checkbox" id="au-chrono"><span><b>Chronological</b><small>Photos always run in the order they were taken.</small></span></label>
+    <p class="about-note" id="au-note" hidden></p>
+  </div>
+  <div class="mf act"><button class="btn" data-close>Cancel</button><button class="btn pri" id="au-go">Arrange</button></div>
 </div></div>
 <div id="toasts"></div>
 
@@ -491,6 +513,9 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
   .btn{padding:7px 10px}
   .btn.sm{padding:5px 8px}
   .ab{padding:5px 7px}
+  #selbar{position:static;transform:none;grid-row:3;border-radius:0;border-width:1px 0 0;box-shadow:none;padding:6px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
+  #selbar::-webkit-scrollbar{display:none}
+  #selbar>*{flex:none}
 }
 </style>
 <script>
@@ -585,7 +610,7 @@ function mkS(o){   // S.pages is always the pages of the active workspace S.ws[S
 var S=mkS({});   // pages: {id,tpl,slots:[null|{p,s,x,y}]}
 var CAP={on:true,text:'Event - Country, Month Year'};
 var undoS=[],redoS=[];
-var UI={pw:clamp(Number(ls('cp.pw'))||440,110,1760),filter:'all',hideUnused:ls('cp.hu')==='1',tray:true,stats:true,iso:null};
+var UI={pw:clamp(Number(ls('cp.pw'))||440,110,1760),filter:'all',hideUnused:ls('cp.hu')==='1',tray:true,stats:true,iso:null,byDate:ls('cp.trayDate')==='1',au:(function(){ try{ return JSON.parse(ls('cp.auto'))||{}; }catch(e){ return {}; } })()};
 var DND=null;
 try{ UI.col=JSON.parse(ls('cp.col')); }catch(e){ UI.col=null; }
 if(!UI.col||typeof UI.col!=='object') UI.col={covers:true,pages:false};
@@ -600,6 +625,63 @@ function slotsFilled(pg){ var t=BY[pg.tpl],n=0,i; for(i=0;i<t.frames.length;i++)
 
 /* ---------- photo loading ---------- */
 var queue=[],working=false,idb=null;
+var EXIFQ=[];
+function parseExifDate(buf){
+  var v=new DataView(buf), n=v.byteLength, p=2;
+  if(n<12||v.getUint16(0)!==0xFFD8) return null;
+  while(p+4<n){
+    if(v.getUint8(p)!==0xFF) return null;
+    var mk=v.getUint8(p+1), len=v.getUint16(p+2);
+    if(mk===0xE1&&p+10<n&&v.getUint32(p+4)===0x45786966) return tiffDate(v,p+10,Math.min(n,p+2+len));
+    if(mk===0xDA||len<2) return null;
+    p+=2+len;
+  }
+  return null;
+}
+function tiffDate(v,base,end){
+  var le=v.getUint16(base)===0x4949;
+  function u16(o){ return v.getUint16(base+o,le); }
+  function u32(o){ return v.getUint32(base+o,le); }
+  function ifd(off){
+    var out={}; if(off<8||base+off+2>end) return out;
+    var c=u16(off), i; for(i=0;i<c;i++){ var e=off+2+i*12; if(base+e+12>end) break; out[u16(e)]={cnt:u32(e+4),val:e+8}; }
+    return out;
+  }
+  function text(t){
+    if(!t||t.cnt<19) return null; var o=u32(t.val), s='', i; if(base+o+19>end) return null;
+    for(i=0;i<19;i++) s+=String.fromCharCode(v.getUint8(base+o+i));
+    return s;
+  }
+  var i0=ifd(u32(4)), ex=i0[0x8769]?ifd(u32(i0[0x8769].val)):{}, cand=[text(ex[0x9003]),text(ex[0x9004]),text(i0[0x0132])], k;
+  for(k=0;k<cand.length;k++){
+    var m=cand[k]&&/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/.exec(cand[k]);
+    if(m&&+m[1]>1970) return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+  }
+  return null;
+}
+function readTaken(e,f){
+  var jp=f.type==='image/jpeg'||/\.jpe?g$/i.test(f.name);
+  var pr=(jp?f.slice(0,262144).arrayBuffer().then(parseExifDate):Promise.resolve(null)).catch(function(){ return null; }).then(function(t){
+    e.taken=t; saveSoon(); if(UI.byDate) renderTray();
+  });
+  EXIFQ.push(pr); return pr;
+}
+/* capture time as a "naive" timestamp (the camera's clock, no time zone); falls back to the file's date */
+function takenOf(e){
+  if(typeof e.taken==='number') return e.taken;
+  if(e.mod){ var d=new Date(e.mod); return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()); }
+  return null;
+}
+function dayOf(e){
+  var t=takenOf(e); if(t===null) return '';
+  var d=new Date(t), z=function(n){ return (n<10?'0':'')+n; };
+  return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate());
+}
+function dayLabel(k){
+  if(!k) return 'Date unknown';
+  var a=k.split('-'); return new Date(Date.UTC(+a[0],+a[1]-1,+a[2])).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+}
+function byTime(a,b){ var ta=takenOf(a), tb=takenOf(b); if(ta===null) ta=Infinity; if(tb===null) tb=Infinity; return ta===tb?natural(a,b):(ta<tb?-1:1); }
 function isImage(f){ return /^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name); }
 function natural(a,b){ return a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}); }
 function ingest(files){
@@ -609,6 +691,7 @@ function ingest(files){
     for(i=0;i<LIB.length;i++) if(LIB[i].name===f.name&&LIB[i].size===f.size){ e=LIB[i]; break; }
     if(!e){ e={id:nid('p'),name:f.name,size:f.size,mod:f.lastModified,w:0,h:0}; LIB.push(e); }
     ids.push(e.id);
+    if(e.taken===undefined) readTaken(e,f);
     var st=RT[e.id];
     if(!st||st.state==='missing'||st.state==='error'){ RT[e.id]={state:'loading'}; queue.push({e:e,f:f}); }
   });
@@ -704,11 +787,27 @@ function placeIds(pgId,idx,ids){
   if(ids.length>1) toast('Placed '+Math.min(ids.length,BY[pageOf(pgId).tpl].frames.length)+' photos. Any extra photos stay in the tray.');
 }
 function fillPage(pgId,ids){
-  if(!ids.length||isLocked(pgId,'add photos')) return;
+  var placed=[];
+  if(!ids.length||isLocked(pgId,'add photos')) return placed;
+  var pg0=pageOf(pgId), free=0, j; for(j=0;j<BY[pg0.tpl].frames.length;j++) if(!(pg0.slots[j]&&pg0.slots[j].p)) free++;
+  if(!free) return placed;
   mutate(function(){
     var pg=pageOf(pgId), n=BY[pg.tpl].frames.length, k=0, i;
-    for(i=0;i<n&&k<ids.length;i++){ if(!(pg.slots[i]&&pg.slots[i].p)) setSlot(pg,i,newSlot(ids[k++])); }
+    for(i=0;i<n&&k<ids.length;i++){ if(!(pg.slots[i]&&pg.slots[i].p)){ setSlot(pg,i,newSlot(ids[k])); placed.push(ids[k++]); } }
   });
+  return placed;
+}
+function fillSelected(){
+  if(UI.selPages.length!==1){ toast('Select one sheet first.'); return; }
+  var pk=pickIds(), pgId=UI.selPages[0];
+  if(!pk.length) return;
+  if(isLocked(pgId,'add photos')) return;
+  var placed=fillPage(pgId,pk);
+  if(!placed.length){ toast('That sheet has no empty frames.'); return; }
+  UI.picks=UI.picks.filter(function(id){ return placed.indexOf(id)<0; }); if(!UI.picks.length) UI.tplSel=null;
+  var left=UI.picks.length;
+  toast('Placed '+placed.length+' photo'+(placed.length>1?'s':'')+(left?'. '+left+' left selected.':'.'),'Undo',undo);
+  renderTray(); renderRecs();
 }
 function swapSlots(a,b){
   if(isLocked(a.page,'move photos')||isLocked(b.page,'move photos')) return;
@@ -858,29 +957,37 @@ function renderTray(){
   var host=$('#tray'), counts=placementCounts(), all=placementAll();
   UI.picks=UI.picks.filter(function(id){ var r=RT[id]; return libOf(id)&&r&&r.state==='ok'; });
   var placed=LIB.filter(function(e){return counts[e.id];}).length;
+  var oldGrid=host.querySelector('.grid'), keepTop=(oldGrid&&!UI.trayTop0)?oldGrid.scrollTop:0; UI.trayTop0=false;
   host.innerHTML='';
   var head=el('div',{class:'th-head'},[
-    el('h2',{},[el('span',{text:'Photos'}),el('span',{style:'white-space:nowrap',text:placed+'/'+LIB.length+' placed'+(LIB.some(function(e){return e.star;})?' \u00b7 \u2605 '+LIB.filter(function(e){return e.star;}).length:'')+(LIB.some(function(e){return e.rej;})?' \u00b7 \u2298 '+LIB.filter(function(e){return e.rej;}).length:'')})]),
+    el('h2',{},[el('span',{class:'hl'},[el('span',{text:'Photos'}),el('button',{class:'btn sm',type:'button','aria-pressed':String(!!UI.byDate),title:'Group the photos by the day they were taken',text:'By date',onclick:function(){ UI.byDate=!UI.byDate; ls('cp.trayDate',UI.byDate?'1':'0'); UI.trayTop0=true; renderTray(); }})]),el('span',{style:'white-space:nowrap',text:placed+'/'+LIB.length+' placed'+(LIB.some(function(e){return e.star;})?' \u00b7 \u2605 '+LIB.filter(function(e){return e.star;}).length:'')+(LIB.some(function(e){return e.rej;})?' \u00b7 \u2298 '+LIB.filter(function(e){return e.rej;}).length:'')})]),
     (function(){
       var seg=el('div',{class:'seg'});
       [['all','All'],['un','Unplaced'],['pl','Placed'],['star','\u2605'],['rej','\u2298']].forEach(function(f){
-        seg.appendChild(el('button',{'aria-pressed':String(UI.filter===f[0]),text:f[1],onclick:function(){ UI.filter=f[0]; renderTray(); }}));
+        seg.appendChild(el('button',{'aria-pressed':String(UI.filter===f[0]),text:f[1],onclick:function(){ UI.filter=f[0]; UI.trayTop0=true; renderTray(); }}));
       });
       return seg;
     })(),
-    UI.picks.length?el('div',{class:'pkbar'},[el('span',{text:isTouch()?UI.picks.length+' selected \u00b7 tap a frame to place':'Photos selected'}),el('button',{class:'btn sm','data-clrpick':'1',text:'Clear selection'})]):null
+    UI.picks.length?el('div',{class:'pkbar'},[el('span',{text:isTouch()?UI.picks.length+' selected \u00b7 tap a frame to place':'Photos selected'}),el('button',{class:'btn sm pri',type:'button','data-fillsel':'1',text:'Fill sheet'}),el('button',{class:'btn sm','data-clrpick':'1',text:'Clear selection'})]):null
   ]);
   var grid=el('div',{class:'grid'});
   var list=LIB.filter(function(e){ return UI.filter==='all'||(UI.filter==='star'?!!e.star:UI.filter==='rej'?!!e.rej:(UI.filter==='un'?!counts[e.id]:!!counts[e.id])); });
   if(!LIB.length) grid.appendChild(el('div',{class:'empty',text:'No photos yet. Drop photos or a whole folder onto this window, or use Add photos.'}));
   else if(!list.length) grid.appendChild(el('div',{class:'empty',text:UI.filter==='rej'?'No rejected photos. Click the \u2298 on a photo to keep it out of Auto arrange.':UI.filter==='star'?'No starred photos yet. Click the star on a photo. Auto arrange uses starred photos, or all photos if none are starred.':(UI.filter==='un'?'Every photo is placed.':'Nothing placed yet.')}));
+  var curDay=null;
+  if(UI.byDate) list=list.slice().sort(byTime);
   list.forEach(function(e){
+    if(UI.byDate){
+      var dk=dayOf(e);
+      if(dk!==curDay){ curDay=dk; var cnt=list.filter(function(x){ return dayOf(x)===dk; }).length; grid.appendChild(el('div',{class:'dh'},[el('b',{text:dayLabel(dk)}),el('span',{text:cnt+' photo'+(cnt>1?'s':'')})])); }
+    }
     var rt=RT[e.id]||{state:'missing'};
     var th=el('div',{class:'th'+(rt.state==='missing'?' missing':'')+(rt.state==='error'?' err':'')+(UI.picks.indexOf(e.id)>=0?' pick':''),'data-id':e.id,draggable:rt.state==='ok'?'true':'false',title:e.name});
     if(e.rej) th.classList.add('isrej');
     var pic=el('div',{class:'pic'});
     if(rt.state==='ok') pic.appendChild(el('img',{src:rt.thumb,alt:e.name,draggable:'false'}));
     else pic.textContent=rt.state==='loading'?'Loading\u2026':(rt.state==='error'?'Can\u2019t read this file':'Drop this file again');
+    var oi=UI.picks.indexOf(e.id); if(oi>=0&&rt.state==='ok') pic.appendChild(el('span',{class:'ord',title:'Tap order: '+(oi+1),text:String(oi+1)}));
     th.appendChild(pic); th.appendChild(el('div',{class:'nm',text:e.name}));
     if(rt.state==='ok') th.appendChild(el('button',{class:'rej'+(e.rej?' on':''),'data-rej':e.id,title:e.rej?'Rejected. Auto arrange won\u2019t use it. Click to undo':'Reject this photo: Auto arrange won\u2019t use it','aria-label':'Reject '+e.name,text:'\u2298'}));
     if(rt.state==='ok') th.appendChild(el('button',{class:'star'+(e.star?' on':''),'data-star':e.id,title:e.star?'Starred. Click to remove the star':'Star this photo for Auto arrange','aria-label':'Star '+e.name,text:e.star?'\u2605':'\u2606'}));
@@ -892,6 +999,8 @@ function renderTray(){
     grid.appendChild(th);
   });
   host.appendChild(head); host.appendChild(grid);
+  if(keepTop) grid.scrollTop=keepTop;
+  syncFillBtn();
 }
 
 /* ---------- rendering: stats ---------- */
@@ -1012,12 +1121,12 @@ function copyText(ta){
   if(!done){ try{ document.execCommand('copy'); toast('Copied'); }catch(e){ toast('Select the text and press Ctrl+C'); } }
 }
 function albumJSON(){
-  return JSON.stringify({app:'collage-preview',v:2,cur:S.cur,spaces:S.ws,name:S.name,caption:{on:CAP.on,text:CAP.text},page:{size:S.size,color:S.color},lib:LIB.map(function(e){return {id:e.id,name:e.name,size:e.size,mod:e.mod,w:e.w,h:e.h,star:e.star?1:0,rej:e.rej?1:0};}),pages:S.pages},null,1);
+  return JSON.stringify({app:'collage-preview',v:2,cur:S.cur,spaces:S.ws,name:S.name,caption:{on:CAP.on,text:CAP.text},page:{size:S.size,color:S.color},lib:LIB.map(function(e){return {id:e.id,name:e.name,size:e.size,mod:e.mod,w:e.w,h:e.h,star:e.star?1:0,rej:e.rej?1:0,tk:typeof e.taken==='number'?e.taken:(e.taken===null?null:undefined)};}),pages:S.pages},null,1);
 }
 function loadAlbum(txt){
   var a; try{ a=JSON.parse(txt); }catch(e){ toast('That is not a valid album file'); return false; }
   if(!a||(a.app!=='collage-preview'&&a.app!=='mosaic')||!Array.isArray(a.pages)){ toast('That is not a Mosaic album'); return false; }
-  LIB=(a.lib||[]).map(function(e){ return {id:e.id,name:e.name,size:e.size,mod:e.mod,w:e.w||0,h:e.h||0,star:!!e.star,rej:!!e.rej}; });
+  LIB=(a.lib||[]).map(function(e){ return {id:e.id,name:e.name,size:e.size,mod:e.mod,w:e.w||0,h:e.h||0,star:!!e.star,rej:!!e.rej,taken:typeof e.tk==='number'?e.tk:(e.tk===null?null:undefined)}; });
   var normPages=function(arr){ return (arr||[]).filter(function(pg){return pg&&BY[pg.tpl];}).map(function(pg){ var o={id:pg.id||nid('g'),tpl:pg.tpl,slots:(pg.slots||[]).map(function(s){return s&&s.p?{p:s.p,s:s.s||1,x:s.x==null?.5:s.x,y:s.y==null?.5:s.y}:null;})}; if(pg.lock) o.lock=true; if(pg.pin) o.pin=true; if(SZ[pg.size]) o.size=pg.size; if(CL[pg.color]) o.color=pg.color; return o; }); };
   S=mkS({name:a.name,cur:a.cur,size:a.page&&a.page.size,color:a.page&&a.page.color,pages:normPages(a.pages),ws:Array.isArray(a.spaces)&&a.spaces.length?a.spaces.map(function(w){ return {name:w&&w.name,pages:normPages(w&&w.pages)}; }):null});
   CAP={on:!(a.caption&&a.caption.on===false),text:(a.caption&&typeof a.caption.text==='string')?a.caption.text:'Event - Country, Month Year'};
@@ -1280,24 +1389,47 @@ function randomisePage(id){
   var pick=alt[Math.floor(Math.random()*alt.length)];
   mutate(function(){ pg.tpl=pick.t.id; pg.slots=pick.order.map(function(pid){ return newSlot(pid); }); });
 }
-function autoArrange(){
-  UI.iso=null;
+function autoArrange(o){
+  o=o||{}; UI.iso=null;
   var keep=[]; S.pages.forEach(function(pg,i){ if(pg.lock||pg.pin) keep.push({pg:pg,i:i}); });
   var used={}; keep.forEach(function(x){ if(x.pg.lock) tp(x.pg).frames.forEach(function(f,j){ var sl=x.pg.slots[j]; if(sl&&sl.p) used[sl.p]=1; }); });
-  var pool=poolIds(used);
+  var pool=poolIds(used), segs;
   if(!pool.length){ toast(LIB.some(function(e){return e.rej;})?'No photos to arrange: every usable photo is rejected.':'No photos to arrange. Add photos to the tray first.'); return; }
   var haveCover=keep.some(function(x){ return BY[x.pg.tpl].kind==='Cover'; }), gen=[], note='';
   if(!haveCover){ var cv=makeCover(poolIds(null)); if(cv) gen.push({id:nid('g'),tpl:cv.tpl,slots:cv.slots}); else note=' No cover: it needs at least 12 photos.'; }
-  autoGroups(pool).forEach(function(g){ gen.push({id:nid('g'),tpl:g.opt.t.id,slots:g.opt.a.slots.map(function(pid){ return pid?newSlot(pid):null; })}); });
+  segs=arrangeSegments(pool,o);
+  ORDERED=!!o.chrono;
+  try{ segs.forEach(function(seg){ autoGroups(seg).forEach(function(g){ gen.push({id:nid('g'),tpl:g.opt.t.id,slots:g.opt.a.slots.map(function(pid){ return pid?newSlot(pid):null; })}); }); }); }
+  finally{ ORDERED=false; }
   var total=keep.length+gen.length, res=new Array(total), k=0, j;
   keep.forEach(function(x){ var pos=Math.min(x.i,total-1); while(pos<total&&res[pos]) pos++; if(pos>=total){ pos=Math.min(x.i,total-1); while(pos>=0&&res[pos]) pos--; } res[pos]=x.pg; });
   for(j=0;j<total;j++) if(!res[j]) res[j]=gen[k++];
   var had=S.pages.length;
   mutate(function(){ S.pages=res; UI.selPages=[]; });
-  toast('Auto arranged '+gen.length+' sheet'+(gen.length===1?'':'s')+(keep.length?', kept '+keep.length+' locked or pinned':'')+'.'+note,had?'Undo':null,undo);
+  toast('Auto arranged '+gen.length+' sheet'+(gen.length===1?'':'s')+(keep.length?', kept '+keep.length+' locked or pinned':'')+(o.day?', over '+segs.length+' day'+(segs.length===1?'':'s'):'')+'.'+note,had?'Undo':null,undo);
   $('#scroll').scrollTop=0;
 }
-$('#b-auto').onclick=autoArrange;
+/* order and split the pool: Chronological sorts by capture time; Group by day starts a new run of sheets each day (days in date order) */
+function arrangeSegments(pool,o){
+  var es=pool.map(libOf);
+  if(o.chrono) es.sort(byTime);
+  if(!o.day) return [es.map(function(e){ return e.id; })];
+  var days={}, keys=[];
+  es.forEach(function(e){ var k=dayOf(e); if(!days[k]){ days[k]=[]; keys.push(k); } days[k].push(e.id); });
+  keys.sort(function(a,b){ return a===b?0:(a===''?1:(b===''?-1:(a<b?-1:1))); });
+  return keys.map(function(k){ return days[k]; });
+}
+function openAuto(){
+  $('#au-day').checked=!!UI.au.day; $('#au-chrono').checked=!!UI.au.chrono;
+  var miss=LIB.filter(function(e){ return !e.rej&&typeof e.taken!=='number'; }).length, note=$('#au-note');
+  note.hidden=!miss; note.textContent=miss?miss+' photo'+(miss>1?'s have':' has')+' no capture time. The file date is used.':'';
+  $('#ov-auto').classList.add('on'); $('#au-go').focus();
+}
+$('#b-auto').onclick=function(){ Promise.all(EXIFQ.slice()).then(openAuto); };
+$('#au-go').onclick=function(){
+  UI.au={day:$('#au-day').checked,chrono:$('#au-chrono').checked}; ls('cp.auto',JSON.stringify(UI.au));
+  closeAll(); Promise.all(EXIFQ.slice()).then(function(){ autoArrange(UI.au); });
+};
 
 /* ---------- workspaces, copy, flip ---------- */
 var MENU=null;
@@ -1395,6 +1527,11 @@ function selIdsOrdered(){ return S.pages.filter(function(pg){ return UI.selPages
 function renderSelBar(){
   var bar=$('#selbar'), n=UI.selPages.length; bar.hidden=!n;
   if(n) $('#selcount').textContent=n+' sheet'+(n>1?'s':'')+' selected';
+  syncFillBtn();
+}
+function syncFillBtn(){
+  var fb=$('[data-fillsel]'), n=UI.selPages.length; if(!fb) return;
+  fb.disabled=n!==1; fb.title=n===1?'Put the selected photos, in the order you tapped them, into the empty frames of the selected sheet':'Select one sheet first';
 }
 function syncSel(){
   UI.selPages=UI.selPages.filter(function(id){ return !!pageOf(id); });
@@ -1478,14 +1615,22 @@ var GOOD_AVG=0.25, GOOD_MAX=0.35;   // a layout is only suggested when crop is t
 function pickIds(){ return UI.picks.filter(function(id){ var r=RT[id]; return libOf(id)&&r&&r.state==='ok'; }); }
 function ratioOf(id){ var e=libOf(id); return e&&e.w&&e.h?e.w/e.h:1.5; }
 function cropFit(ra,rf){ return 1-Math.min(ra,rf)/Math.max(ra,rf); }
+var ORDERED=false;   /* set while Auto arrange runs Chronological: photos fill frames in reading order */
+function readRank(t){   /* rank of each frame in reading order: top to bottom, then left to right */
+  var idx=t.frames.map(function(f,j){ return j; });
+  idx.sort(function(a,b){ var fa=t.frames[a], fb=t.frames[b], ca=fa[1]+fa[3]/2, cb=fb[1]+fb[3]/2;
+    if(Math.abs(ca-cb)<0.3*Math.min(fa[3],fb[3])) return fa[0]-fb[0]; return ca-cb; });
+  var rank=[]; idx.forEach(function(j,r){ rank[j]=r; }); return rank;
+}
 function bestAssign(ids,t){
   var n=ids.length, m=t.frames.length; if(!n||n>m) return null;
-  var rs=ids.map(ratioOf), fr=t.frames.map(function(f){ return f[2]/f[3]; }), best=null, cur=new Array(n), used=new Array(m);
-  (function rec(i,sum){
+  var rs=ids.map(ratioOf), fr=t.frames.map(function(f){ return f[2]/f[3]; }), best=null, cur=new Array(n), used=new Array(m), rk=ORDERED?readRank(t):null;
+  (function rec(i,sum,last){
     if(best&&sum>=best.sum) return;
     if(i===n){ best={sum:sum,map:cur.slice()}; return; }
-    for(var j=0;j<m;j++) if(!used[j]){ used[j]=true; cur[i]=j; rec(i+1,sum+cropFit(rs[i],fr[j])); used[j]=false; }
-  })(0,0);
+    for(var j=0;j<m;j++) if(!used[j]&&(!rk||rk[j]>last)){ used[j]=true; cur[i]=j; rec(i+1,sum+cropFit(rs[i],fr[j]),rk?rk[j]:0); used[j]=false; }
+  })(0,0,-1);
+  if(!best) return null;
   var slots=[]; for(var k=0;k<m;k++) slots.push(null);
   var mx=0; best.map.forEach(function(j,i){ slots[j]=ids[i]; mx=Math.max(mx,cropFit(rs[i],fr[j])); });
   return {slots:slots,avg:best.sum/n,max:mx};
@@ -1800,7 +1945,7 @@ $('#sw-album').addEventListener('click',function(e){ var b=e.target.closest('.sw
 buildLook();
 
 /* about */
-var VERSION='1.5';
+var VERSION='1.6';
 $('#verTag').textContent='v'+VERSION; $('#aboutVer').textContent=VERSION;
 $('#b-about').onclick=function(){ $('#ov-about').classList.add('on'); };
 
@@ -2010,6 +2155,7 @@ tray.addEventListener('drop',function(e){
   if(hasFiles(e)){ e.preventDefault(); e.stopPropagation(); filesFromDrop(e.dataTransfer).then(function(files){ ingest(files); }); }
 });
 tray.addEventListener('click',function(e){
+  if(e.target.closest('[data-fillsel]')){ fillSelected(); return; }
   if(e.target.closest('[data-clrpick]')){ UI.picks=[]; UI.tplSel=null; renderTray(); renderRecs(); return; }
   var b=e.target.closest('[data-rm]'); if(b){ if(!b.disabled) removePhoto(b.getAttribute('data-rm')); return; }
   var ib=e.target.closest('[data-iso]'); if(ib){ toggleIso(ib.getAttribute('data-iso'),Number(ib.getAttribute('data-ws'))); return; }
@@ -2164,7 +2310,7 @@ function loadAlbumQuiet(txt){
   var a=JSON.parse(txt); if(!a||(a.app!=='collage-preview'&&a.app!=='mosaic')) return false;
   return loadAlbum(txt);
 }
-window.__cp={vars:vars,VT:VT,tp:tp,SIZES:SIZES,COLS:COLS,setAlbumSize:setAlbumSize,setAlbumColor:setAlbumColor,setLook:setLook,lookMenu:lookMenu,sizeOf:sizeOf,colOf:colOf,buildJpegs:buildJpegs,zipStore:zipStore,applyCapGeometry:applyCapGeometry,CAPs:function(){return CAP;},toggleIso:toggleIso,switchWs:switchWs,addWs:addWs,delWs:delWs,copyPagesTo:copyPagesTo,flipPage:flipPage,placementAll:placementAll,recommend:recommend,bestAssign:bestAssign,togglePick:togglePick,createFromRec:createFromRec,moveSheets:moveSheets,VERSION:'1.4',buildReviewPDF:buildReviewPDF,setZoom:setZoom,UI:UI,CAP:function(){return CAP;},layoutJSON:layoutJSON,ingest:ingest,addPage:addPage,placeIds:placeIds,S:function(){return S;},LIB:function(){return LIB;},TPL:TPL};
+window.__cp={takenOf:takenOf,dayOf:dayOf,vars:vars,VT:VT,tp:tp,SIZES:SIZES,COLS:COLS,setAlbumSize:setAlbumSize,setAlbumColor:setAlbumColor,setLook:setLook,lookMenu:lookMenu,sizeOf:sizeOf,colOf:colOf,buildJpegs:buildJpegs,zipStore:zipStore,applyCapGeometry:applyCapGeometry,CAPs:function(){return CAP;},toggleIso:toggleIso,switchWs:switchWs,addWs:addWs,delWs:delWs,copyPagesTo:copyPagesTo,flipPage:flipPage,placementAll:placementAll,recommend:recommend,bestAssign:bestAssign,togglePick:togglePick,createFromRec:createFromRec,moveSheets:moveSheets,VERSION:'1.4',buildReviewPDF:buildReviewPDF,setZoom:setZoom,UI:UI,CAP:function(){return CAP;},layoutJSON:layoutJSON,ingest:ingest,addPage:addPage,placeIds:placeIds,S:function(){return S;},LIB:function(){return LIB;},TPL:TPL};
 })();
 </script>
 </body>

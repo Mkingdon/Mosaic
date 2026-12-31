@@ -14,9 +14,11 @@ Concept and direction by Mike Kingdon ([www.takingthemike.com](https://www.takin
 ## What it does
 
 - Add photos (pick many at once with Ctrl + A in the file window). Add pages from 29 cover and page layouts (landscape and portrait), and drag photos into frames. Drag a photo from one frame to another, or between sheets.
-- **Best matches:** select photos in the tray and Mosaic suggests layouts that crop them least.
+- **Best matches:** select photos in the tray and Mosaic suggests layouts that crop them least. They appear in the **Suggested** tab of the right-hand panel. Selected photos show a numbered badge in the order you tapped them.
+- **Fill sheet:** select one sheet, tap photos in the tray, then press **Fill sheet**. The photos go into the sheet's empty frames in tap order. Existing photos stay, and any extras stay selected.
 - **Stars and rejects:** star favourites, reject the ones you never want.
-- **Auto arrange:** builds a random cover, then pages in file order from your starred photos (or all photos if none are starred), never using rejected ones.
+- **Auto arrange:** builds a random cover, then pages in file order from your starred photos (or all photos if none are starred), never using rejected ones. It opens a small dialogue first with two tick boxes: **Group by day** (photos from different days never share a sheet) and **Chronological** (photos run in the order they were taken). Both are off by default.
+- **Photos by date:** in the tray, **By date** groups photos under a subheader for the day they were taken. Capture dates come from the JPEG's EXIF data; photos without one use the file's date.
 - **Per sheet:** randomise, lock (freeze photos and crop), pin (stay in place when sheets are moved), flip mirrored layouts, copy to another album tab.
 - **Album tabs:** up to three versions of the album, like timelines. Each photo shows a blue, orange or green number for where it is used. Click a number to show only the sheets that use that photo.
 - **Caption:** each page layout has a caption strip. Switch the caption off and the rows stretch evenly to fill the page, so frames stay the same height as each other either way.
@@ -34,7 +36,7 @@ Concept and direction by Mike Kingdon ([www.takingthemike.com](https://www.takin
 - Photos are not stored. After reopening, add the same photos again and they match up by file name. The layout autosaves in your browser; use **Export > Save / load album** to move it between computers.
 - **Export > Layout data (JSON)** and **Frame list** give you the page and frame data as text, for use in other tools such as Photoshop. There is no Photoshop script yet.
 - The layouts were drawn for 4:3 pages and are rescaled for the other sizes, so some (the wide two-frame stacks, for example) crop photos heavily at certain sizes. Treat the crop figures as your guide. The panorama sheet keeps its own 16:9 shape at every size.
-- This is version 1.5. It was tested in headless Chrome (desktop, and phone touch emulation) with synthetic photos, not yet on a real phone, so expect rough edges. Bug reports are welcome as GitHub issues.
+- This is version 1.6. It was tested in headless Chrome (desktop, and phone touch emulation) with synthetic photos, not yet on a real phone, so expect rough edges. Bug reports are welcome as GitHub issues.
 
 ## Licence
 
