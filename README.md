@@ -15,6 +15,8 @@ Concept and direction by Mike Kingdon ([www.takingthemike.com](https://www.takin
 
 - Add photos (pick many at once with Ctrl + A in the file window). Add pages from 29 cover and page layouts (landscape and portrait), and drag photos into frames. Drag a photo from one frame to another, or between sheets.
 - **Best matches:** select photos in the tray and Mosaic suggests layouts that crop them least. They appear in the **Suggested** tab of the right-hand panel. Selected photos show a numbered badge in the order you tapped them.
+- **Clear photos:** the **Clear photos** button in the tray, or **Remove all photos** in Settings, removes every photo from the tray and the previews saved in this browser, and empties every frame. **Reset everything** in Settings also removes the sheets and puts the album settings back to their defaults. Both ask first and can't be undone. Your files on disk are never touched.
+- **JPEG size:** Settings lets you pick Small (2000 px), Standard (4000 px) or Large (6000 px) on the long edge. Large isn't offered on iPhone or iPad, where the browser limits image size. For very large or print-lab work, use **Frame list** in the Export menu to rebuild a sheet in Photoshop.
 - **Fill sheet:** select one sheet, tap photos in the tray, then press **Fill sheet**. The photos go into the sheet's empty frames in tap order. Existing photos stay, and any extras stay selected.
 - **Stars and rejects:** star favourites, reject the ones you never want.
 - **Auto arrange:** builds a random cover, then pages in file order from your starred photos (or all photos if none are starred), never using rejected ones. It opens a small dialogue first with two tick boxes: **Group by day** (photos from different days never share a sheet) and **Chronological** (photos run in the order they were taken). Both are off by default.
@@ -26,7 +28,7 @@ Concept and direction by Mike Kingdon ([www.takingthemike.com](https://www.takin
 - **Page colour:** White, Off-white, Charcoal or Black, for the whole album or per sheet. It carries into the PDF and JPEG exports.
 - Reorder sheets by dragging, select several at once.
 - **Settings:** the album name, caption (on or off, and its text), page size and paper colour live in the Settings panel. Sheets are added with the Add sheet tile in the album area.
-- **Export:** the Export button lists a PDF of all sheets and a JPEG of every sheet (4000 px on the long edge, zipped when there is more than one) first, then the album file, frame list and layout data. JPEGs use your original photo files while they are loaded in the current session, and fall back to a 2000 px preview otherwise.
+- **Export:** the Export button lists a PDF of all sheets and a JPEG of every sheet (at the size set in Settings, 4000 px by default, zipped when there is more than one) first, then the album file, frame list and layout data. JPEGs use your original photo files while they are loaded in the current session, and fall back to a 2000 px preview otherwise.
 - Save and load the whole album as a small file.
 - **On a phone:** it works, but a desktop is better. Tap **Photos** to open the tray, tap a photo (or several), then tap a frame to place it. Tap a filled photo to zoom, reset, swap or remove it, or drag it to reposition. Sheets move with the up and down buttons, and **Panel** opens the stats and templates.
 

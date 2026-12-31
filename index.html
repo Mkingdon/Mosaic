@@ -119,11 +119,17 @@ button,input,select,textarea{font:inherit;color:inherit}
       <select id="sz-album" class="sel2" aria-label="Page size for the whole album"></select></div>
     <div class="srow" title="Paper colour for the whole album. Any single sheet can override it from its own header."><span class="lbl2">Paper colour</span>
       <span class="swatches" id="sw-album" role="group" aria-label="Page colour for the whole album"></span></div>
+    <h4>Export</h4>
+    <div class="srow" title="Pixels on the long edge of each exported JPEG. Large is not offered on iPhone and iPad, where the browser limits image size."><label class="lbl2" for="exp-px">JPEG size</label>
+      <select id="exp-px" class="sel2" aria-label="JPEG size"></select></div>
+    <h4>Photos</h4>
+    <div class="srow" title="Remove every photo from the tray and the previews saved in this browser, and empty every frame. Sheets and settings stay."><button class="btn sm" id="set-clearphotos" type="button">Remove all photos</button></div>
+    <div class="srow" title="Remove every photo and every sheet, and put the album name, caption and page settings back to their defaults."><button class="btn sm" id="set-reset" type="button">Reset everything</button></div>
   </div>
   <div class="exppanel" id="exppanel" role="menu" hidden>
     <h4>Images</h4>
     <button class="expi" id="b-pdf" role="menuitem" title="Every sheet in one PDF file"><b>PDF</b><span>All sheets in one file.</span></button>
-    <button class="expi" id="b-jpg" role="menuitem" title="Save every sheet as a JPEG (4000 px on the long edge, a zip if there is more than one sheet). Uses your original photo files when they are loaded in this session."><b>JPEGs</b><span>One 4000 px JPEG per sheet.</span></button>
+    <button class="expi" id="b-jpg" role="menuitem" title="Save every sheet as a JPEG at the size set in Settings (a zip if there is more than one sheet). Uses your original photo files when they are loaded in this session."><b>JPEGs</b><span id="jpg-sub">One 4000 px JPEG per sheet.</span></button>
     <h4>Album data</h4>
     <button class="expi" id="b-album" role="menuitem" title="Copy, download or load the album file"><b>Album file</b><span>Save or load the album.</span></button>
     <button class="expi" id="b-sheet" role="menuitem" title="Which photo is in which frame, page by page"><b>Frame list</b><span>Photo in each frame.</span></button>
@@ -138,7 +144,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <label class="size" title="Zoom the page area"><input id="size" type="range" min="25" max="400" step="5" value="100" aria-label="Zoom"><span id="zoomval">100%</span></label>
       <button class="btn" id="b-reset" title="Back to 100% zoom, top left">Reset view</button>
     </div></div><div id="scroll"><div id="pages" role="list"></div></div>
-      <div id="selbar" hidden><span id="selcount"></span><button class="btn sm" data-sel="copy" title="Copy the selected sheets into another album tab">Copy to&hellip;</button><button class="btn sm" data-sel="clear" title="Empty every frame on the selected sheets">Clear</button><button class="btn sm" data-sel="del" title="Remove the selected sheets">Delete</button><button class="btn sm" data-sel="pdf" title="Review PDF of only the selected sheets">Export PDF</button><button class="btn sm" data-sel="jpg" title="JPEGs of only the selected sheets">JPEGs</button><button class="btn sm" data-sel="none">Deselect</button></div>
+      <div id="selbar" hidden><span id="selcount"></span><button class="btn sm" data-sel="copy" title="Copy the selected sheets into another album tab">Copy to&hellip;</button><button class="btn sm" data-sel="clear" title="Empty every frame on the selected sheets">Clear</button><button class="btn sm" data-sel="del" title="Remove the selected sheets">Delete</button><button class="btn sm" data-sel="pdf" title="Review PDF of only the selected sheets">Export PDF</button><button class="btn sm" data-sel="jpg" title="JPEG of each selected sheet, at the size set in Settings (a zip if more than one)">Export JPEG</button><button class="btn sm" data-sel="none">Deselect</button></div>
       <div id="fbar" hidden role="toolbar" aria-label="Photo in this frame"><button class="btn" data-fb="zo" aria-label="Zoom the photo out">&minus;</button><button class="btn" data-fb="zi" aria-label="Zoom the photo in">+</button><button class="btn" data-fb="rs">Reset</button><button class="btn" data-fb="sw">Swap</button><button class="btn" data-fb="rm">Remove</button><button class="btn pri" data-fb="x">Done</button></div>
       <div class="hint" id="helpbar" hidden>Drag a photo to reposition it &middot; Ctrl + scroll over a photo zooms it &middot; double-click resets &middot; use the handle in a frame&rsquo;s corner to swap frames, or drag it back to the tray to remove &middot; Zoom / Pan moves around the page area &middot; click a sheet&rsquo;s header to select it, drag its grip to reorder</div></main>
     <aside id="stats" aria-label="Side panel">
@@ -457,7 +463,8 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
   <div class="mb">
     <p class="about-p">Multi-photo collage generator with optional caption.</p>
     <p class="about-p">Concept, direction and testing: <strong>Mike Kingdon</strong><br><a href="https://www.takingthemike.com" target="_blank" rel="noopener">www.takingthemike.com</a><br>Instagram <a href="https://www.instagram.com/taking_the_mike" target="_blank" rel="noopener">@taking_the_mike</a><br>Design and engineering: <strong>Claude</strong> (Anthropic)<br>Additional testing: <strong>Jackie Kobin</strong></p>
-    <p class="about-note">Runs in your browser. Photos stay on your device: no uploads, no servers, no AI. Free software under the MIT licence.</p>
+    <p class="about-note">Your photos never leave your device. Mosaic runs entirely in your browser: nothing is uploaded, stored on a server or shown to any AI. Your album and photo previews are saved only in this browser, and Clear photos removes them. Free software under the MIT licence.</p>
+    <p class="about-note">Export: JPEG size is Small (2000 px), Standard (4000 px) or Large (6000 px) on the long edge, set in Settings. Large is not offered on iPhone or iPad, where the browser limits image size. Mosaic draws from your original photos when they are loaded in this session, and from 2000 px previews after you reopen an album. For very large or print-lab work, use Frame list in the Export menu: it gives the Photoshop template and the photo for each frame.</p>
   </div>
 </div></div>
 <div class="ov" id="ov-auto" role="dialog" aria-modal="true" aria-labelledby="auto-title"><div class="modal narrow">
@@ -468,6 +475,11 @@ textarea.box{width:100%;height:260px;resize:vertical;background:var(--panel2);bo
     <p class="about-note" id="au-note" hidden></p>
   </div>
   <div class="mf act"><button class="btn" data-close>Cancel</button><button class="btn pri" id="au-go">Arrange</button></div>
+</div></div>
+<div class="ov" id="ov-clear" role="dialog" aria-modal="true" aria-labelledby="clr-title"><div class="modal narrow">
+  <div class="mh"><h3 id="clr-title">Remove all photos?</h3><button class="btn sm x" data-close>Close</button></div>
+  <div class="mb"><p class="about-p" id="clr-text"></p></div>
+  <div class="mf act"><button class="btn" data-close>Cancel</button><button class="btn pri" id="clr-go">Remove all photos</button></div>
 </div></div>
 <div id="toasts"></div>
 
@@ -713,12 +725,17 @@ function scaleBlob(bmp,max,q){
   return new Promise(function(res){ c.toBlob(res,'image/jpeg',q); });
 }
 var FILES={};
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var EXPSZ=[[2000,'Small \u00b7 2000 px'],[4000,'Standard \u00b7 4000 px'],[6000,'Large \u00b7 6000 px']].filter(function(o){ return !(IOS&&o[0]>4000); });
+var EXPPX=(function(){ var v=+ls('cp.expPx'); return EXPSZ.some(function(o){ return o[0]===v; })?v:4000; })();
+function syncExpUI(){ var sel=$('#exp-px'); if(sel){ sel.innerHTML=''; EXPSZ.forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; sel.appendChild(op); }); sel.value=EXPPX; } var sub=$('#jpg-sub'); if(sub) sub.textContent='One '+EXPPX+' px JPEG per sheet.'; }
 function process(e,f){
   FILES[e.id]=f;
   return createImageBitmap(f,{imageOrientation:'from-image'}).then(function(bmp){
     e.w=bmp.width; e.h=bmp.height;
     return Promise.all([scaleBlob(bmp,260,.8),scaleBlob(bmp,2000,.86)]).then(function(b){
       if(bmp.close) bmp.close();
+      if(!libOf(e.id)) return;
       setReady(e.id,b[0],b[1]);
       idbPut({id:e.id,thumb:b[0],prev:b[1],w:e.w,h:e.h});
     });
@@ -746,6 +763,30 @@ function idbOpen(){
 }
 function idbPut(v){ try{ if(idb) idb.transaction('img','readwrite').objectStore('img').put(v); }catch(e){} }
 function idbDel(id){ try{ if(idb) idb.transaction('img','readwrite').objectStore('img').delete(id); }catch(e){} }
+function idbClear(){ try{ if(idb) idb.transaction('img','readwrite').objectStore('img').clear(); }catch(e){} }
+function wipePhotos(){
+  queue.length=0; EXIFQ=[];
+  Object.keys(RT).forEach(function(k){ var r=RT[k]; if(r&&r.thumb){ try{ URL.revokeObjectURL(r.thumb); URL.revokeObjectURL(r.prev); }catch(e){} } });
+  LIB=[]; RT={}; FILES={}; idbClear();
+  UI.picks=[]; UI.iso=null; UI.fsel=null; UI.swap=null; UI.tplSel=null;
+  undoS=[]; redoS=[];
+}
+function clearAskOpen(mode){
+  UI.clearMode=mode;
+  $('#clr-title').textContent=mode==='reset'?'Reset everything?':'Remove all photos?';
+  $('#clr-text').textContent=mode==='reset'
+    ?'This removes every photo and every sheet, and puts the album name, caption and page settings back to their defaults. Photos on your computer are not touched. This can\u2019t be undone.'
+    :'This removes every photo from the tray and from this browser, and empties every frame on every sheet in all your albums. Your sheets, layouts and settings stay. Photos on your computer are not touched. This can\u2019t be undone.';
+  $('#clr-go').textContent=mode==='reset'?'Reset everything':'Remove all photos';
+  $('#ov-clear').classList.add('on'); $('#clr-go').focus();
+}
+function clearAllDo(mode){
+  wipePhotos();
+  if(mode==='reset'){ UI.selPages=[]; UI.anchor=null; loadAlbum('{"app":"mosaic","pages":[]}'); try{ localStorage.removeItem('cp.album.v1'); }catch(e){} }
+  else { S.ws.forEach(function(w){ w.pages.forEach(function(pg){ pg.slots=[]; }); }); }
+  renderAll(); saveSoon();
+  toast(mode==='reset'?'Everything reset. All photos and previews are removed from this browser.':'All photos and previews are removed from this browser.');
+}
 function idbGet(id){
   return new Promise(function(res){
     try{ if(!idb) return res(null); var q=idb.transaction('img').objectStore('img').get(id); q.onsuccess=function(){res(q.result||null);}; q.onerror=function(){res(null);}; }
@@ -960,7 +1001,7 @@ function renderTray(){
   var oldGrid=host.querySelector('.grid'), keepTop=(oldGrid&&!UI.trayTop0)?oldGrid.scrollTop:0; UI.trayTop0=false;
   host.innerHTML='';
   var head=el('div',{class:'th-head'},[
-    el('h2',{},[el('span',{class:'hl'},[el('span',{text:'Photos'}),el('button',{class:'btn sm',type:'button','aria-pressed':String(!!UI.byDate),title:'Group the photos by the day they were taken',text:'By date',onclick:function(){ UI.byDate=!UI.byDate; ls('cp.trayDate',UI.byDate?'1':'0'); UI.trayTop0=true; renderTray(); }})]),el('span',{style:'white-space:nowrap',text:placed+'/'+LIB.length+' placed'+(LIB.some(function(e){return e.star;})?' \u00b7 \u2605 '+LIB.filter(function(e){return e.star;}).length:'')+(LIB.some(function(e){return e.rej;})?' \u00b7 \u2298 '+LIB.filter(function(e){return e.rej;}).length:'')})]),
+    el('h2',{},[el('span',{class:'hl'},[el('span',{text:'Photos'}),el('button',{class:'btn sm',type:'button','aria-pressed':String(!!UI.byDate),title:'Group the photos by the day they were taken',text:'By date',onclick:function(){ UI.byDate=!UI.byDate; ls('cp.trayDate',UI.byDate?'1':'0'); UI.trayTop0=true; renderTray(); }}),LIB.length?el('button',{class:'btn sm',type:'button','data-clrall':'1',title:'Remove every photo from the tray and from this browser, and empty every frame',text:'Clear photos'}):null]),el('span',{style:'white-space:nowrap',text:placed+'/'+LIB.length+' placed'+(LIB.some(function(e){return e.star;})?' \u00b7 \u2605 '+LIB.filter(function(e){return e.star;}).length:'')+(LIB.some(function(e){return e.rej;})?' \u00b7 \u2298 '+LIB.filter(function(e){return e.rej;}).length:'')})]),
     (function(){
       var seg=el('div',{class:'seg'});
       [['all','All'],['un','Unplaced'],['pl','Placed'],['star','\u2605'],['rej','\u2298']].forEach(function(f){
@@ -1266,8 +1307,9 @@ async function buildJpegs(progress,list){
   var out=[], stat={low:0,missing:0}, i;
   for(i=0;i<list.length;i++){
     if(progress) progress(i+1,list.length);
-    var pg=list[i], c=await renderPageFull(pg,4000,stat);
+    var pg=list[i], c=await renderPageFull(pg,EXPPX,stat);
     var blob=await new Promise(function(r){ c.toBlob(r,'image/jpeg',0.92); });
+    if(!blob) throw new Error('canvas');
     var no=S.pages.indexOf(pg)+1;
     out.push({name:'sheet-'+('0'+no).slice(-2)+'_'+pg.tpl+sizeTag(pg)+'.jpg',data:new Uint8Array(await blob.arrayBuffer()),blob:blob});
     c.width=c.height=1;
@@ -1993,10 +2035,12 @@ async function exportJpegs(list,suffix){
     if(r.stat.low) note.push(r.stat.low+' photo'+(r.stat.low===1?'':'s')+' came from the 2000 px preview because the original file is not loaded in this session');
     if(r.stat.missing) note.push(r.stat.missing+' photo'+(r.stat.missing===1?'':'s')+' could not be read and show as grey');
     if(note.length) toast('JPEGs saved. '+note.join('. ')+'.');
-  }catch(e){ toast('Could not make the JPEGs'); }
+  }catch(e){ toast('Could not make the JPEGs.'+(EXPPX>4000?' Try a smaller JPEG size in Settings.':'')); }
   btn.disabled=false;
 }
 $('#b-jpg').onclick=function(){ exportJpegs(S.pages,''); };
+syncExpUI();
+$('#exp-px').addEventListener('change',function(e){ EXPPX=+e.target.value; ls('cp.expPx',String(EXPPX)); syncExpUI(); toast('JPEG size: '+EXPPX+' px on the long edge.'); });
 $('#album-name').addEventListener('input',function(e){
   S.name=e.target.value.trim()||'Untitled album'; saveSoon();
   if(S.pages.some(function(pg){return BY[pg.tpl].title;})) renderPages();
@@ -2155,6 +2199,7 @@ tray.addEventListener('drop',function(e){
   if(hasFiles(e)){ e.preventDefault(); e.stopPropagation(); filesFromDrop(e.dataTransfer).then(function(files){ ingest(files); }); }
 });
 tray.addEventListener('click',function(e){
+  if(e.target.closest('[data-clrall]')){ clearAskOpen('photos'); return; }
   if(e.target.closest('[data-fillsel]')){ fillSelected(); return; }
   if(e.target.closest('[data-clrpick]')){ UI.picks=[]; UI.tplSel=null; renderTray(); renderRecs(); return; }
   var b=e.target.closest('[data-rm]'); if(b){ if(!b.disabled) removePhoto(b.getAttribute('data-rm')); return; }
@@ -2242,6 +2287,9 @@ window.addEventListener('resize',function(){ clearTimeout(fitT); fitT=setTimeout
 $('#size').addEventListener('input',function(){ UI.userZoom=true; });
 
 /* ---------- settings panel ---------- */
+$('#set-clearphotos').onclick=function(){ setOpen(false); clearAskOpen('photos'); };
+$('#set-reset').onclick=function(){ setOpen(false); clearAskOpen('reset'); };
+$('#clr-go').onclick=function(){ var m=UI.clearMode||'photos'; closeAll(); clearAllDo(m); };
 var SETP=$('#setpanel'), SETB=$('#b-set');
 function setOpen(on){
   if(on){ expOpen(false); var r=SETB.getBoundingClientRect(); SETP.hidden=false; SETP.style.top=(r.bottom+6)+'px'; SETP.style.left=Math.max(8,Math.min(window.innerWidth-SETP.offsetWidth-8,r.right-SETP.offsetWidth))+'px'; }
